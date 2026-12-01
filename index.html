@@ -625,8 +625,8 @@
       appId: "1:973663773539:web:2f0de98d74d0c615a6a956",
     };
 
-    // Пароль пользователя admin@12345.com в Firebase = ruf4tg30
-    const EDITOR_EMAIL = "admin@12345.com";
+    // Пароль пользователя userrufat@mail.ru в Firebase = ruf4tg30
+    const EDITOR_EMAIL = "userrufat@mail.ru";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -723,9 +723,21 @@
         await signInWithEmailAndPassword(auth, EDITOR_EMAIL, password);
         loginOverlay?.classList.remove("open");
         document.getElementById("editorLoginForm")?.reset();
-      } catch {
+      } catch (err) {
+        console.error("Login error:", err);
         if (errEl) {
-          errEl.textContent = "Неверный пароль";
+          const code = err?.code || "";
+          if (code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
+            errEl.textContent = "Неверный пароль";
+          } else if (code === "auth/user-not-found") {
+            errEl.textContent = "Пользователь не найден в Firebase";
+          } else if (code === "auth/unauthorized-domain") {
+            errEl.textContent = "Домен не разрешён в Firebase (Authorized domains)";
+          } else if (code === "auth/too-many-requests") {
+            errEl.textContent = "Слишком много попыток. Подождите немного";
+          } else {
+            errEl.textContent = "Ошибка входа: " + (code || err.message || "неизвестно");
+          }
           errEl.style.display = "block";
         }
       }
@@ -1320,6 +1332,24 @@
 
     renderPrograms();
     renderTeachers();
+  </script>
+
+  <!-- Виджет сообщества ВКонтакте -->
+  <script src="https://vk.com/js/api/openapi.js?169" type="text/javascript"></script>
+  <script type="text/javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof VK !== "undefined" && document.getElementById("vk_groups")) {
+        VK.Widgets.Group("vk_groups", {
+          mode: 4,
+          wide: 1,
+          height: 640,
+          width: "auto",
+          color1: "FFFFFF",
+          color2: "17201D",
+          color3: "1B5E4B"
+        }, 203740478);
+      }
+    });
   </script>
 </body>
 </html>
