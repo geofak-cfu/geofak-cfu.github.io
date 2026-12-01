@@ -590,10 +590,9 @@
       <div class="modal-body">
         <form id="editorLoginForm">
           <div class="form-group"><label for="editorPassword">Пароль редактора</label><input type="password" id="editorPassword" required placeholder="••••••••" autocomplete="current-password"></div>
-          <div class="form-group"><label for="githubToken">GitHub Token</label><input type="password" id="githubToken" required placeholder="ghp_..." autocomplete="off"></div>
           <p id="loginErrorMsg" style="display:none;color:#c0392b;font-size:13px;margin-bottom:10px;"></p>
           <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
-          <p class="form-note">Нужен Personal Access Token GitHub с правом <strong>Contents: Read and write</strong> к репозиторию сайта. Токен хранится только в этом браузере (sessionStorage).</p>
+          <p class="form-note">Пароль выдаёт администратор факультета. Редакторам GitHub не нужен.</p>
         </form>
       </div>
     </div>
@@ -621,34 +620,37 @@
     // ===================== ХРАНЕНИЕ АЛЬБОМОВ НА GITHUB =====================
     // Публичные данные: /data/albums.json + файлы в /media/albums/...
     // Работает без VPN (тот же GitHub Pages)
+    //
+    // Редакторам нужен ТОЛЬКО пароль.
+    // Токен GitHub вписывает ОДИН раз администратор сайта ниже.
 
     const EDITOR_PASSWORD = "ruf4tg30";
+
+    // !!! ВПИШИ СЮДА СВОЙ GITHUB TOKEN (один раз) !!!
+    // Fine-grained: Contents Read/write только к репозиторию сайта
+    // Пример: "ghp_xxxxxxxx" или "github_pat_xxxxxxxx"
+    const GITHUB_TOKEN = "";
+
     const DATA_PATH = "data/albums.json";
     const MEDIA_ROOT = "media/albums";
 
-    // Репозиторий определяем по домену сайта (geofak-cfu.github.io → owner=geofak-cfu, repo=geofak-cfu.github.io)
     function getRepoInfo() {
       const host = location.hostname || "";
       if (host.endsWith(".github.io")) {
         const owner = host.replace(".github.io", "");
         return { owner, repo: owner + ".github.io", branch: "main" };
       }
-      // локальная разработка — подставь свои значения при необходимости
       return { owner: "geofak-cfu", repo: "geofak-cfu.github.io", branch: "main" };
     }
 
     const REPO = getRepoInfo();
+    const githubToken = GITHUB_TOKEN;
 
-    let isEditor = false;
-    let githubToken = sessionStorage.getItem("geofak_gh_token") || "";
+    let isEditor = sessionStorage.getItem("geofak_editor") === "1";
     let albumsCache = [];
     let activeAlbum = null;
-    let editingExistingMedia = []; // { url, type: 'image'|'video' }
-    let albumsFileSha = null; // sha файла albums.json для обновления
-
-    if (sessionStorage.getItem("geofak_editor") === "1" && githubToken) {
-      isEditor = true;
-    }
+    let editingExistingMedia = [];
+    let albumsFileSha = null;
 
     // ---------- UI ----------
     function updateEditorUI() {
@@ -668,8 +670,6 @@
     document.getElementById("triggerEditorLoginLink")?.addEventListener("click", (e) => {
       e.preventDefault();
       loginOverlay?.classList.add("open");
-      const tok = document.getElementById("githubToken");
-      if (tok && githubToken) tok.value = githubToken;
       document.getElementById("editorPassword")?.focus();
     });
     document.getElementById("closeLoginModal")?.addEventListener("click", () => loginOverlay?.classList.remove("open"));
@@ -677,7 +677,6 @@
     document.getElementById("editorLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const password = document.getElementById("editorPassword").value;
-      const token = (document.getElementById("githubToken")?.value || "").trim();
       const errEl = document.getElementById("loginErrorMsg");
       if (errEl) errEl.style.display = "none";
 
@@ -685,32 +684,16 @@
         if (errEl) { errEl.textContent = "Неверный пароль"; errEl.style.display = "block"; }
         return;
       }
-      if (!token || token.length < 10) {
-        if (errEl) { errEl.textContent = "Укажите GitHub Token"; errEl.style.display = "block"; }
-        return;
-      }
-
-      // Проверяем токен запросом к API
-      try {
-        const res = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}`, {
-          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
-        });
-        if (!res.ok) {
-          if (errEl) {
-            errEl.textContent = res.status === 401 ? "Токен недействителен" : `Нет доступа к репозиторию (${res.status})`;
-            errEl.style.display = "block";
-          }
-          return;
+      if (!GITHUB_TOKEN || GITHUB_TOKEN.length < 10) {
+        if (errEl) {
+          errEl.textContent = "Администратор ещё не вписал GitHub Token в код сайта";
+          errEl.style.display = "block";
         }
-      } catch (err) {
-        if (errEl) { errEl.textContent = "Сеть: не удалось проверить токен"; errEl.style.display = "block"; }
         return;
       }
 
-      githubToken = token;
       isEditor = true;
       sessionStorage.setItem("geofak_editor", "1");
-      sessionStorage.setItem("geofak_gh_token", token);
       loginOverlay?.classList.remove("open");
       document.getElementById("editorLoginForm")?.reset();
       updateEditorUI();
@@ -719,9 +702,7 @@
 
     document.getElementById("editorLogoutBtn")?.addEventListener("click", () => {
       isEditor = false;
-      githubToken = "";
       sessionStorage.removeItem("geofak_editor");
-      sessionStorage.removeItem("geofak_gh_token");
       updateEditorUI();
       renderAlbumsGrid();
     });
@@ -1114,7 +1095,8 @@
 
     albumForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isEditor || !githubToken) return alert("Нужна авторизация редактора и GitHub Token");
+      if (!isEditor) return alert("Нужна авторизация редактора");
+      if (!githubToken) return alert("На сайте не настроен GitHub Token (обратитесь к администратору)");
 
       const editId = document.getElementById("editAlbumId").value;
       const title = document.getElementById("albTitle").value.trim();
