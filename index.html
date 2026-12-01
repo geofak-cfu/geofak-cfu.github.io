@@ -284,9 +284,9 @@
     .teachers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
     .teacher-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; display: flex; flex-direction: column; }
     .teacher-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--line-strong); }
-    .teacher-photo { width: 100%; aspect-ratio: 4 / 3; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .teacher-photo svg { width: 44px; height: 44px; opacity: 0.4; color: var(--accent); }
-    .teacher-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .teacher-photo { width: 100%; aspect-ratio: 4 / 3; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .teacher-photo svg { width: 44px; height: 44px; opacity: 0.4; color: var(--accent); flex-shrink: 0; }
+    .teacher-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .teacher-info { padding: 16px; }
     .teacher-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 5px; line-height: 1.3; }
     .teacher-position { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 7px; line-height: 1.35; }
@@ -1324,60 +1324,59 @@
       btn.addEventListener('click', (e) => {
         document.querySelectorAll('.form-switch-btn').forEach(b => b.classList.remove('active'));
         e.target.classList.add('active');
-        currentForm = e.target.dataset.form;d
+        currentForm = e.target.dataset.form;
         renderPrograms();
       });
     });
 
     // Преподаватели (фото лежат в папке teachers/ на сайте)
     const teachersData = [
-      { id: 32, name: "Страчкова Наталья Васильевна", position: "Декан факультета, доцент кафедры туризма", interests: "Туризм, рекреационная география, управление образованием", dept: "tourism", photo: "teachers/strachkova.jpg" },
-      { id: 42, name: "Гребнев Артём Николаевич", position: "Заместитель декана по воспитательной работе", interests: "Воспитательная работа, туризм", dept: "tourism", photo: "teachers/grebnev.jpg" },
-      { id: 1, name: "Швец Александра Борисовна", position: "Заведующий кафедрой социально-экономической географии", interests: "Социально-экономическая география, региональное развитие", dept: "socio", photo: "teachers/shvets.jpg" },
-      { id: 2, name: "Воронин Игорь Николаевич", position: "Профессор кафедры социально-экономической географии", interests: "Экономическая география, география населения", dept: "socio", photo: "teachers/voronin.jpg" },
-      { id: 3, name: "Вольхин Денис Антонович", position: "Доцент кафедры социально-экономической географии", interests: "Социально-экономическая география", dept: "socio", photo: "teachers/volkhin.jpg" },
-      { id: 4, name: "Киселёв Сергей Николаевич", position: "Доцент кафедры социально-экономической географии", interests: "Экономическая география, геоинформатика", dept: "socio", photo: "teachers/kiselev.jpg" },
-      { id: 4, name: "Сикач Ксения Юрьевна", position: "Доцент кафедры социально-экономической географии", interests: "Экономическая география, демография", dept: "socio", photo: "teachers/sikach.jpg" },
+      { id: 32, name: "Страчкова Наталья Васильевна", position: "Декан факультета, доцент кафедры туризма", interests: "Туризм, рекреационная география, управление образованием", dept: "tourism", photo: "/teachers/strachkova.jpg" },
+      { id: 42, name: "Гребнев Артём Николаевич", position: "Заместитель декана по воспитательной работе", interests: "Воспитательная работа, туризм", dept: "tourism", photo: "/teachers/grebnev.jpg" },
+      { id: 1, name: "Швец Александра Борисовна", position: "Заведующий кафедрой социально-экономической географии", interests: "Социально-экономическая география, региональное развитие", dept: "socio", photo: "/teachers/shvets.jpg" },
+      { id: 2, name: "Воронин Игорь Николаевич", position: "Профессор кафедры социально-экономической географии", interests: "Экономическая география, география населения", dept: "socio", photo: "/teachers/voronin.jpg" },
+      { id: 3, name: "Вольхин Денис Антонович", position: "Доцент кафедры социально-экономической географии", interests: "Социально-экономическая география", dept: "socio", photo: "/teachers/volkhin.jpg" },
+      { id: 4, name: "Киселёв Сергей Николаевич", position: "Доцент кафедры социально-экономической географии", interests: "Экономическая география, геоинформатика", dept: "socio", photo: "/teachers/kiselev.jpg" },
       { id: 5, name: "Ожегова Людмила Александровна", position: "Доцент кафедры социально-экономической географии", interests: "Социально-экономическая география Крыма", dept: "socio", photo: null },
-      { id: 6, name: "Бобра Татьяна Валентиновна", position: "Заведующий кафедрой геоэкологии", interests: "Геоэкология, рациональное природопользование, экологический мониторинг", dept: "geoecology", photo: "teachers/bobra.jpg" },
-      { id: 7, name: "Лычак Александр Иванович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, охрана окружающей среды", dept: "geoecology", photo: "teachers/lychak.jpg" },
+      { id: 6, name: "Бобра Татьяна Валентиновна", position: "Заведующий кафедрой геоэкологии", interests: "Геоэкология, рациональное природопользование, экологический мониторинг", dept: "geoecology", photo: "/teachers/bobra.jpg" },
+      { id: 7, name: "Лычак Александр Иванович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, охрана окружающей среды", dept: "geoecology", photo: "/teachers/lychak.jpg" },
       { id: 8, name: "Соцкова Лидия Михайловна", position: "Доцент кафедры геоэкологии", interests: "Экология, природопользование", dept: "geoecology", photo: null },
-      { id: 9, name: "Алексашкин Игорь Владимирович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, ландшафтоведение", dept: "geoecology", photo: "teachers/aleksashkin.jpg" },
+      { id: 9, name: "Алексашкин Игорь Владимирович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, ландшафтоведение", dept: "geoecology", photo: "/teachers/aleksashkin.jpg" },
       { id: 10, name: "Смирнов Виктор Олегович", position: "Доцент кафедры геоэкологии", interests: "Экологический мониторинг, ГИС в экологии", dept: "geoecology", photo: null },
-      { id: 11, name: "Прокопов Григорий Анатольевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология", dept: "geoecology", photo: "teachers/prokopov.jpg" },
-      { id: 12, name: "Рудык Александр Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Природопользование", dept: "geoecology", photo: "teachers/rudyk.jpg" },
-      { id: 13, name: "Яковлев Андрей Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология Крыма", dept: "geoecology", photo: "teachers/yakovlev.jpg" },
+      { id: 11, name: "Прокопов Григорий Анатольевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология", dept: "geoecology", photo: "/teachers/prokopov.jpg" },
+      { id: 12, name: "Рудык Александр Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Природопользование", dept: "geoecology", photo: "/teachers/rudyk.jpg" },
+      { id: 13, name: "Яковлев Андрей Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология Крыма", dept: "geoecology", photo: "/teachers/yakovlev.jpg" },
       { id: 14, name: "Каменева Мария Юрьевна", position: "Преподаватель", interests: "Геоэкология", dept: "geoecology", photo: null },
-      { id: 22, name: "Вахрушев Борис Александрович", position: "Заведующий кафедрой физической географии и геоморфологии", interests: "Геоморфология, карстология, физическая география Крыма", dept: "physical", photo: "teachers/vakhrushev.jpg" },
-      { id: 23, name: "Ергина Елена Ивановна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Физическая география, климатология", dept: "physical", photo: "teachers/ergina.jpg" },
-      { id: 24, name: "Позаченюк Екатерина Анатольевна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Ландшафтоведение, физическая география", dept: "physical", photo: "teachers/pozachenyuk.jpg" },
-      { id: 25, name: "Амеличев Геннадий Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Геоморфология, карст", dept: "physical", photo: "teachers/amelichev.jpg" },
-      { id: 26, name: "Блага Николай Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Физическая география", dept: "physical", photo: "teachers/blaga.jpg" },
+      { id: 22, name: "Вахрушев Борис Александрович", position: "Заведующий кафедрой физической географии и геоморфологии", interests: "Геоморфология, карстология, физическая география Крыма", dept: "physical", photo: "/teachers/vakhrushev.jpg" },
+      { id: 23, name: "Ергина Елена Ивановна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Физическая география, климатология", dept: "physical", photo: "/teachers/ergina.jpg" },
+      { id: 24, name: "Позаченюк Екатерина Анатольевна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Ландшафтоведение, физическая география", dept: "physical", photo: "/teachers/pozachenyuk.jpg" },
+      { id: 25, name: "Амеличев Геннадий Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Геоморфология, карст", dept: "physical", photo: "/teachers/amelichev.jpg" },
+      { id: 26, name: "Блага Николай Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Физическая география", dept: "physical", photo: "/teachers/blaga.jpg" },
       { id: 27, name: "Михайлов Владислав Анатольевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Геоморфология, ландшафты", dept: "physical", photo: null },
       { id: 28, name: "Токарев Сергей Викторович", position: "Доцент кафедры физической географии и геоморфологии", interests: "Физическая география, гидрология", dept: "physical", photo: null },
       { id: 29, name: "Калинчук Ирина Васильевна", position: "Старший преподаватель", interests: "Физическая география", dept: "physical", photo: null },
       { id: 30, name: "Пенно Мария Владимировна", position: "Старший преподаватель", interests: "Геоморфология", dept: "physical", photo: null },
-      { id: 31, name: "Самохин Геннадий Викторович", position: "Старший преподаватель", interests: "Физическая география", dept: "physical", photo: "teachers/samokhin.jpg" },
-      { id: 33, name: "Яковенко Ирина Михайловна", position: "Заведующий кафедрой туризма", interests: "Туризм, рекреационная география, туроперейтинг", dept: "tourism", photo: "teachers/yakovenko.jpg" },
-      { id: 34, name: "Вахрушев Игорь Борисович", position: "Доцент кафедры туризма", interests: "Туризм, экскурсоведение", dept: "tourism", photo: "teachers/vakhrushevjr.jpg" },
+      { id: 31, name: "Самохин Геннадий Викторович", position: "Старший преподаватель", interests: "Физическая география", dept: "physical", photo: "/teachers/samokhin.jpg" },
+      { id: 33, name: "Яковенко Ирина Михайловна", position: "Заведующий кафедрой туризма", interests: "Туризм, рекреационная география, туроперейтинг", dept: "tourism", photo: "/teachers/yakovenko.jpg" },
+      { id: 34, name: "Вахрушев Игорь Борисович", position: "Доцент кафедры туризма", interests: "Туризм, экскурсоведение", dept: "tourism", photo: "/teachers/vakhrushevir.jpg" },
       { id: 35, name: "Воронина Анна Борисовна", position: "Доцент кафедры туризма", interests: "Туристская деятельность", dept: "tourism", photo: null },
-      { id: 36, name: "Гуров Сергей Александрович", position: "Доцент кафедры туризма", interests: "Туризм, маркетинг туристических услуг", dept: "tourism", photo: "teachers/gurov.jpg" },
-      { id: 37, name: "Дугаренко Игорь Анатольевич", position: "Доцент кафедры туризма", interests: "Туризм, организация туроператорской деятельности", dept: "tourism", photo: "teachers/dugarenko.jpg" },
-      { id: 38, name: "Кочеткова Наталия Викторовна", position: "Доцент кафедры туризма", interests: "Туризм", dept: "tourism", photo: "teachers/kochetkova.jpg" },
-      { id: 39, name: "Логвина Елена Владимировна", position: "Доцент кафедры туризма", interests: "Рекреационная география, туризм", dept: "tourism", photo: "teachers/logvina.jpg" },
-      { id: 40, name: "Лукьяненко Екатерина Алексеевна", position: "Доцент кафедры туризма", interests: "Туризм, гостиничный сервис", dept: "tourism", photo: "teachers/lukyanenko.jpg" },
-      { id: 43, name: "Заславский Григорий Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "teachers/zaslavskyi.jpg" },
-      { id: 44, name: "Коваленко Иван Михайлович", position: "Старший преподаватель кафедры туризма", interests: "Туристская деятельность", dept: "tourism", photo: "teachers/kovalenko.jpg" },
+      { id: 36, name: "Гуров Сергей Александрович", position: "Доцент кафедры туризма", interests: "Туризм, маркетинг туристических услуг", dept: "tourism", photo: "/teachers/gurov.jpg" },
+      { id: 37, name: "Дугаренко Игорь Анатольевич", position: "Доцент кафедры туризма", interests: "Туризм, организация туроператорской деятельности", dept: "tourism", photo: "/teachers/dugarenko.jpg" },
+      { id: 38, name: "Кочеткова Наталия Викторовна", position: "Доцент кафедры туризма", interests: "Туризм", dept: "tourism", photo: "/teachers/kochetkova.jpg" },
+      { id: 39, name: "Логвина Елена Владимировна", position: "Доцент кафедры туризма", interests: "Рекреационная география, туризм", dept: "tourism", photo: "/teachers/logvina.jpg" },
+      { id: 40, name: "Лукьяненко Екатерина Алексеевна", position: "Доцент кафедры туризма", interests: "Туризм, гостиничный сервис", dept: "tourism", photo: "/teachers/lukyanenko.jpg" },
+      { id: 43, name: "Заславский Григорий Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
+      { id: 44, name: "Коваленко Иван Михайлович", position: "Старший преподаватель кафедры туризма", interests: "Туристская деятельность", dept: "tourism", photo: "/teachers/kovalenko.jpg" },
       { id: 45, name: "Лобас Ксения Вадимовна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
-      { id: 47, name: "Сазонова Галина Васильевна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "teachers/sazonova.jpg" },
+      { id: 47, name: "Сазонова Галина Васильевна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "/teachers/sazonova.jpg" },
       { id: 48, name: "Трофимов Антон Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
       { id: 15, name: "Цёхла Светлана Юрьевна", position: "Заведующий кафедрой гостиничного дела", interests: "Гостиничный бизнес, управление в сфере гостеприимства", dept: "hospitality", photo: null },
-      { id: 16, name: "Нехайчук Дмитрий Валерьевич", position: "Профессор кафедры гостиничного дела", interests: "Гостиничное дело, сервис", dept: "hospitality", photo: "teachers/nekhaychuk.jpg" },
+      { id: 16, name: "Нехайчук Дмитрий Валерьевич", position: "Профессор кафедры гостиничного дела", interests: "Гостиничное дело, сервис", dept: "hospitality", photo: "/teachers/nekhaychuk.jpg" },
       { id: 17, name: "Резникова Ольга Сергеевна", position: "Профессор кафедры гостиничного дела", interests: "Гостиничный менеджмент", dept: "hospitality", photo: null },
       { id: 18, name: "Карлова Анна Ивановна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничное дело", dept: "hospitality", photo: null },
       { id: 19, name: "Плугарь Елена Валерьевна", position: "Доцент кафедры гостиничного дела", interests: "Гостеприимство, сервис", dept: "hospitality", photo: null },
       { id: 20, name: "Почупайло Ольга Евгеньевна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничный бизнес", dept: "hospitality", photo: null },
-      { id: 21, name: "Стахно Наталья Дмитриевна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничное дело, туризм", dept: "hospitality", photo: "teachers/stakhno.jpg" }
+      { id: 21, name: "Стахно Наталья Дмитриевна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничное дело, туризм", dept: "hospitality", photo: "/teachers/stakhno.jpg" }
     ];
 
     function renderTeachers(filter = 'all') {
@@ -1385,16 +1384,23 @@
       if (!grid) return;
       const filtered = filter === 'all' ? teachersData : teachersData.filter(t => t.dept === filter);
       const placeholderSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-      grid.innerHTML = filtered.map(t => {
-        const photoHtml = t.photo
-          ? `<img src="${t.photo}" alt="${t.name}" loading="lazy">`
-          : placeholderSvg;
-        return `
+      grid.innerHTML = filtered.map(t => `
         <div class="teacher-card">
-          <div class="teacher-photo">${photoHtml}</div>
+          <div class="teacher-photo" data-has-photo="${t.photo ? '1' : '0'}">
+            ${t.photo ? `<img src="${t.photo}" alt="" loading="lazy">` : placeholderSvg}
+          </div>
           <div class="teacher-info"><h4>${t.name}</h4><div class="teacher-position">${t.position}</div><div class="teacher-interests">${t.interests}</div></div>
-        </div>`;
-      }).join('');
+        </div>`).join('');
+
+      // если фото не загрузилось — показываем заглушку, без битой иконки
+      grid.querySelectorAll('.teacher-photo img').forEach(img => {
+        img.addEventListener('error', () => {
+          const wrap = img.parentElement;
+          if (!wrap) return;
+          img.remove();
+          if (!wrap.querySelector('svg')) wrap.insertAdjacentHTML('beforeend', placeholderSvg);
+        });
+      });
     }
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
