@@ -589,10 +589,11 @@
       <div class="modal-header"><h3>Вход редактора</h3><button class="modal-close" id="closeLoginModal" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
       <div class="modal-body">
         <form id="editorLoginForm">
-          <div class="form-group"><label for="editorPassword">Пароль</label><input type="password" id="editorPassword" required placeholder="••••••••" autocomplete="current-password"></div>
+          <div class="form-group"><label for="editorPassword">Пароль редактора</label><input type="password" id="editorPassword" required placeholder="••••••••" autocomplete="current-password"></div>
+          <div class="form-group"><label for="githubToken">GitHub Token</label><input type="password" id="githubToken" required placeholder="ghp_..." autocomplete="off"></div>
           <p id="loginErrorMsg" style="display:none;color:#c0392b;font-size:13px;margin-bottom:10px;"></p>
           <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
-          <p class="form-note">Пароль выдаёт администратор факультета.</p>
+          <p class="form-note">Нужен Personal Access Token GitHub с правом <strong>Contents: Read and write</strong> к репозиторию сайта. Токен хранится только в этом браузере (sessionStorage).</p>
         </form>
       </div>
     </div>
@@ -617,66 +618,204 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    // ===================== ХРАНЕНИЕ АЛЬБОМОВ НА GITHUB =====================
+    // Публичные данные: /data/albums.json + файлы в /media/albums/...
+    // Работает без VPN (тот же GitHub Pages)
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAmVrI8r9VeEwA68KTv7AOS8gCQw8WxdHg",
-      authDomain: "geofak-75cda.firebaseapp.com",
-      projectId: "geofak-75cda",
-      storageBucket: "geofak-75cda.firebasestorage.app",
-      messagingSenderId: "973663773539",
-      appId: "1:973663773539:web:2f0de98d74d0c615a6a956",
-    };
+    const EDITOR_PASSWORD = "ruf4tg30";
+    const DATA_PATH = "data/albums.json";
+    const MEDIA_ROOT = "media/albums";
 
-    // Пароль пользователя userrufat@mail.ru в Firebase = ruf4tg30
-    const EDITOR_EMAIL = "userrufat@mail.ru";
+    // Репозиторий определяем по домену сайта (geofak-cfu.github.io → owner=geofak-cfu, repo=geofak-cfu.github.io)
+    function getRepoInfo() {
+      const host = location.hostname || "";
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        return { owner, repo: owner + ".github.io", branch: "main" };
+      }
+      // локальная разработка — подставь свои значения при необходимости
+      return { owner: "geofak-cfu", repo: "geofak-cfu.github.io", branch: "main" };
+    }
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const REPO = getRepoInfo();
 
-    let currentUser = null;
+    let isEditor = false;
+    let githubToken = sessionStorage.getItem("geofak_gh_token") || "";
     let albumsCache = [];
     let activeAlbum = null;
-    let editingExistingMedia = []; // {id?, url, type}
+    let editingExistingMedia = []; // { url, type: 'image'|'video' }
+    let albumsFileSha = null; // sha файла albums.json для обновления
 
-    // ---------- Сжатие изображения ----------
-    function compressImageToBase64(file, maxWidth = 1000, quality = 0.65) {
-      return new Promise((resolve, reject) => {
-        if (!file.type.startsWith("image/")) {
-          reject(new Error("Можно загружать только изображения"));
+    if (sessionStorage.getItem("geofak_editor") === "1" && githubToken) {
+      isEditor = true;
+    }
+
+    // ---------- UI ----------
+    function updateEditorUI() {
+      const controls = document.getElementById("editorControls");
+      const loginBtn = document.getElementById("triggerEditorLoginLink");
+      if (controls) controls.style.display = isEditor ? "flex" : "none";
+      if (loginBtn) loginBtn.style.display = isEditor ? "none" : "inline-flex";
+      const addLabel = document.getElementById("viewerAddPhotoLabel");
+      const delBtn = document.getElementById("viewerDeleteAlbumBtn");
+      if (addLabel) addLabel.style.display = isEditor ? "flex" : "none";
+      if (delBtn) delBtn.style.display = isEditor ? "block" : "none";
+    }
+
+    updateEditorUI();
+
+    const loginOverlay = document.getElementById("editorLoginOverlay");
+    document.getElementById("triggerEditorLoginLink")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginOverlay?.classList.add("open");
+      const tok = document.getElementById("githubToken");
+      if (tok && githubToken) tok.value = githubToken;
+      document.getElementById("editorPassword")?.focus();
+    });
+    document.getElementById("closeLoginModal")?.addEventListener("click", () => loginOverlay?.classList.remove("open"));
+
+    document.getElementById("editorLoginForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = document.getElementById("editorPassword").value;
+      const token = (document.getElementById("githubToken")?.value || "").trim();
+      const errEl = document.getElementById("loginErrorMsg");
+      if (errEl) errEl.style.display = "none";
+
+      if (password !== EDITOR_PASSWORD) {
+        if (errEl) { errEl.textContent = "Неверный пароль"; errEl.style.display = "block"; }
+        return;
+      }
+      if (!token || token.length < 10) {
+        if (errEl) { errEl.textContent = "Укажите GitHub Token"; errEl.style.display = "block"; }
+        return;
+      }
+
+      // Проверяем токен запросом к API
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) {
+          if (errEl) {
+            errEl.textContent = res.status === 401 ? "Токен недействителен" : `Нет доступа к репозиторию (${res.status})`;
+            errEl.style.display = "block";
+          }
           return;
         }
-        if (file.size > 10 * 1024 * 1024) {
-          reject(new Error("Файл больше 10 МБ"));
+      } catch (err) {
+        if (errEl) { errEl.textContent = "Сеть: не удалось проверить токен"; errEl.style.display = "block"; }
+        return;
+      }
+
+      githubToken = token;
+      isEditor = true;
+      sessionStorage.setItem("geofak_editor", "1");
+      sessionStorage.setItem("geofak_gh_token", token);
+      loginOverlay?.classList.remove("open");
+      document.getElementById("editorLoginForm")?.reset();
+      updateEditorUI();
+      renderAlbumsGrid();
+    });
+
+    document.getElementById("editorLogoutBtn")?.addEventListener("click", () => {
+      isEditor = false;
+      githubToken = "";
+      sessionStorage.removeItem("geofak_editor");
+      sessionStorage.removeItem("geofak_gh_token");
+      updateEditorUI();
+      renderAlbumsGrid();
+    });
+
+    // ---------- GitHub API helpers ----------
+    async function ghGetFile(path) {
+      const url = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}?ref=${REPO.branch}`;
+      const headers = { Accept: "application/vnd.github+json" };
+      if (githubToken) headers.Authorization = `Bearer ${githubToken}`;
+      const res = await fetch(url, { headers });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`GitHub GET ${path}: ${res.status}`);
+      return await res.json();
+    }
+
+    async function ghPutFile(path, contentBase64, message, sha = null) {
+      if (!githubToken) throw new Error("Нет GitHub Token");
+      const url = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
+      const body = {
+        message,
+        content: contentBase64,
+        branch: REPO.branch
+      };
+      if (sha) body.sha = sha;
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${githubToken}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const t = await res.text();
+        throw new Error(`GitHub PUT ${path}: ${res.status} ${t.slice(0, 200)}`);
+      }
+      return await res.json();
+    }
+
+    async function ghDeleteFile(path, sha, message) {
+      if (!githubToken) throw new Error("Нет GitHub Token");
+      const url = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
+      const res = await fetch(url, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${githubToken}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message, sha, branch: REPO.branch })
+      });
+      if (!res.ok && res.status !== 404) {
+        const t = await res.text();
+        throw new Error(`GitHub DELETE ${path}: ${res.status} ${t.slice(0, 200)}`);
+      }
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    function blobToRawBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result || "";
+          const idx = String(result).indexOf(",");
+          resolve(idx >= 0 ? String(result).slice(idx + 1) : String(result));
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // ---------- Сжатие фото ----------
+    function compressImageToBlob(file, maxWidth = 1200, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file.type.startsWith("image/")) {
+          reject(new Error("Только изображения"));
           return;
         }
         const img = new Image();
         img.onload = () => {
           let w = img.width, h = img.height;
-          if (w > maxWidth) {
-            h = Math.round((h * maxWidth) / w);
-            w = maxWidth;
-          }
-          // дополнительно ограничиваем высоту
-          if (h > 1400) {
-            w = Math.round((w * 1400) / h);
-            h = 1400;
-          }
+          if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+          if (h > 1600) { w = Math.round(w * 1600 / h); h = 1600; }
           const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = w; canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          let q = quality;
-          let base64 = canvas.toDataURL("image/jpeg", q);
-          // если всё ещё велико — сжимаем сильнее
-          while (base64.length > 350000 && q > 0.35) {
-            q -= 0.1;
-            base64 = canvas.toDataURL("image/jpeg", q);
-          }
-          resolve(base64);
+          canvas.toBlob((blob) => {
+            if (!blob) reject(new Error("Не удалось сжать"));
+            else resolve(blob);
+          }, "image/jpeg", quality);
         };
         img.onerror = () => reject(new Error("Не удалось прочитать файл"));
         img.src = URL.createObjectURL(file);
@@ -692,141 +831,78 @@
       } catch { return dateStr; }
     }
 
-    // ---------- UI редактора ----------
-    function updateEditorUI() {
-      const isEditor = !!currentUser;
-      const controls = document.getElementById("editorControls");
-      const loginBtn = document.getElementById("triggerEditorLoginLink");
-      if (controls) controls.style.display = isEditor ? "flex" : "none";
-      if (loginBtn) loginBtn.style.display = isEditor ? "none" : "inline-flex";
-      const addLabel = document.getElementById("viewerAddPhotoLabel");
-      const delBtn = document.getElementById("viewerDeleteAlbumBtn");
-      if (addLabel) addLabel.style.display = isEditor ? "flex" : "none";
-      if (delBtn) delBtn.style.display = isEditor ? "block" : "none";
+    function makeId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     }
 
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      updateEditorUI();
-      fetchAlbums();
-    });
-
-    const loginOverlay = document.getElementById("editorLoginOverlay");
-    document.getElementById("triggerEditorLoginLink")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      loginOverlay?.classList.add("open");
-      document.getElementById("editorPassword")?.focus();
-    });
-    document.getElementById("closeLoginModal")?.addEventListener("click", () => loginOverlay?.classList.remove("open"));
-
-    document.getElementById("editorLoginForm")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const password = document.getElementById("editorPassword").value;
-      const errEl = document.getElementById("loginErrorMsg");
-      if (errEl) errEl.style.display = "none";
-      try {
-        await signInWithEmailAndPassword(auth, EDITOR_EMAIL, password);
-        loginOverlay?.classList.remove("open");
-        document.getElementById("editorLoginForm")?.reset();
-      } catch (err) {
-        console.error("Login error:", err);
-        if (errEl) {
-          const code = err?.code || "";
-          if (code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
-            errEl.textContent = "Неверный пароль";
-          } else if (code === "auth/user-not-found") {
-            errEl.textContent = "Пользователь не найден в Firebase";
-          } else if (code === "auth/unauthorized-domain") {
-            errEl.textContent = "Домен не разрешён в Firebase (Authorized domains)";
-          } else if (code === "auth/too-many-requests") {
-            errEl.textContent = "Слишком много попыток. Подождите немного";
-          } else {
-            errEl.textContent = "Ошибка входа: " + (code || err.message || "неизвестно");
-          }
-          errEl.style.display = "block";
-        }
-      }
-    });
-
-    document.getElementById("editorLogoutBtn")?.addEventListener("click", () => signOut(auth));
-
-    // ---------- Загрузка альбомов ----------
-    // Структура:
-    // albums/{id}          — метаданные + coverUrl + video links
-    // albums/{id}/photos/{photoId} — каждое фото отдельно (base64)
+    // ---------- Загрузка альбомов (публичная, с сайта) ----------
     async function fetchAlbums() {
       const grid = document.getElementById("lifeAlbumsGrid");
       if (!grid) return;
       try {
-        let snapshot;
+        // Сначала пробуем с сайта (быстро, без VPN-проблем для API)
+        const bust = Date.now();
+        let data = null;
         try {
-          // пробуем с сортировкой
-          const q = query(collection(db, "albums"), orderBy("createdAt", "desc"));
-          snapshot = await getDocs(q);
-        } catch (orderErr) {
-          console.warn("orderBy failed, loading without order:", orderErr);
-          // если индекс ещё не создан — грузим без сортировки
-          snapshot = await getDocs(collection(db, "albums"));
-        }
+          const res = await fetch(`${location.origin}/data/albums.json?t=${bust}`, { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        } catch (_) {}
 
-        albumsCache = [];
-
-        for (const d of snapshot.docs) {
-          const data = d.data();
-          let photos = [];
+        // Если локально / файла ещё нет — пробуем raw GitHub
+        if (!data) {
           try {
-            const photosSnap = await getDocs(collection(db, "albums", d.id, "photos"));
-            photos = photosSnap.docs.map(p => ({ id: p.id, ...p.data() }));
-            photos.sort((a, b) => (a.order || 0) - (b.order || 0));
-          } catch (e) {
-            console.warn("photos load error", e);
-          }
-
-          const videos = Array.isArray(data.videos)
-            ? data.videos.map(url => ({ url, type: "video" }))
-            : [];
-
-          albumsCache.push({
-            id: d.id,
-            ...data,
-            media: [
-              ...photos.map(p => ({ id: p.id, url: p.url, type: "image" })),
-              ...videos
-            ]
-          });
+            const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/albums.json?t=${bust}`;
+            const res2 = await fetch(raw, { cache: "no-store" });
+            if (res2.ok) data = await res2.json();
+          } catch (_) {}
         }
 
-        // если грузили без orderBy — сортируем на клиенте
-        albumsCache.sort((a, b) => {
-          const ta = a.createdAt?.toMillis?.() || a.createdAt?.seconds * 1000 || 0;
-          const tb = b.createdAt?.toMillis?.() || b.createdAt?.seconds * 1000 || 0;
-          return tb - ta;
-        });
+        // Для редактора подтягиваем sha файла
+        if (isEditor && githubToken) {
+          try {
+            const file = await ghGetFile(DATA_PATH);
+            if (file) albumsFileSha = file.sha;
+          } catch (_) {}
+        }
 
+        albumsCache = Array.isArray(data?.albums) ? data.albums : [];
+        albumsCache.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
         renderAlbumsGrid();
       } catch (err) {
         console.error(err);
-        const msg = err?.message || String(err);
-        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-muted);">
-          <p style="margin-bottom:8px;"><strong>Не удалось загрузить альбомы.</strong></p>
-          <p style="font-size:13px;background:var(--surface);padding:12px;border-radius:8px;word-break:break-word;">${msg}</p>
-          <p style="font-size:13px;margin-top:10px;">Открой консоль браузера (F12 → Console) и пришли текст ошибки.</p>
-        </div>`;
+        grid.innerHTML = `<p style="color:var(--ink-muted);grid-column:1/-1;">Не удалось загрузить альбомы. ${err.message || ""}</p>`;
       }
+    }
+
+    async function saveAlbumsIndex(albums, message) {
+      const payload = JSON.stringify({ albums }, null, 2);
+      const content = utf8ToBase64(payload);
+      // актуальный sha
+      try {
+        const file = await ghGetFile(DATA_PATH);
+        albumsFileSha = file ? file.sha : null;
+      } catch (_) { albumsFileSha = null; }
+
+      const result = await ghPutFile(DATA_PATH, content, message, albumsFileSha);
+      albumsFileSha = result.content?.sha || albumsFileSha;
+      albumsCache = albums;
     }
 
     function renderAlbumsGrid() {
       const grid = document.getElementById("lifeAlbumsGrid");
       if (!grid) return;
       if (!albumsCache.length) {
-        grid.innerHTML = `<p style="color:var(--ink-muted);grid-column:1/-1;">Альбомов пока нет.${currentUser ? " Создайте первый!" : ""}</p>`;
+        grid.innerHTML = `<p style="color:var(--ink-muted);grid-column:1/-1;">Альбомов пока нет.${isEditor ? " Создайте первый!" : ""}</p>`;
         return;
       }
 
       grid.innerHTML = albumsCache.map((alb, idx) => {
-        const mediaCount = Array.isArray(alb.media) ? alb.media.length : 0;
+        const photos = Array.isArray(alb.photos) ? alb.photos : [];
+        const videos = Array.isArray(alb.videos) ? alb.videos : [];
+        const mediaCount = photos.length + videos.length;
         const isFeatured = idx === 0;
         const dateLabel = alb.date ? formatDate(alb.date) : "";
+        const cover = alb.coverUrl || (photos[0] || "");
         return `
           <article class="life-card${isFeatured ? " tall" : ""}" data-open-id="${alb.id}">
             <div>
@@ -840,14 +916,14 @@
                   </svg>
                 </span>
               </div>
-              ${alb.coverUrl ? `<img src="${alb.coverUrl}" alt="" class="life-card-photo" loading="lazy">` : ""}
+              ${cover ? `<img src="${cover}" alt="" class="life-card-photo" loading="lazy">` : ""}
             </div>
             <div class="life-card-body">
               <h3>${alb.title || "Без названия"}</h3>
               ${dateLabel ? `<p style="font-size:12px;margin-bottom:4px;opacity:0.85;">${dateLabel}</p>` : ""}
               <p class="life-card-desc-collapsed">${alb.description || ""}</p>
               <span class="life-album-count">Материалов: ${mediaCount} · Открыть альбом →</span>
-              ${currentUser ? `
+              ${isEditor ? `
                 <div class="life-card-actions" onclick="event.stopPropagation()">
                   <button class="life-card-btn" data-edit-id="${alb.id}">Редактировать</button>
                   <button class="life-card-btn" data-delete-id="${alb.id}">Удалить</button>
@@ -874,25 +950,22 @@
           const alb = albumsCache.find(a => a.id === btn.dataset.deleteId);
           if (!alb || !confirm(`Удалить альбом «${alb.title}»?`)) return;
           try {
-            await deleteAlbumCompletely(alb.id);
+            await deleteAlbum(alb.id);
             await fetchAlbums();
-          } catch {
-            alert("Ошибка удаления");
+          } catch (err) {
+            alert("Ошибка удаления: " + (err.message || err));
           }
         });
       });
     }
 
-    async function deleteAlbumCompletely(albumId) {
-      // удаляем все фото из подколлекции
-      const photosSnap = await getDocs(collection(db, "albums", albumId, "photos"));
-      const batch = writeBatch(db);
-      photosSnap.docs.forEach(d => batch.delete(d.ref));
-      batch.delete(doc(db, "albums", albumId));
-      await batch.commit();
+    async function deleteAlbum(albumId) {
+      const albums = albumsCache.filter(a => a.id !== albumId);
+      await saveAlbumsIndex(albums, `Delete album ${albumId}`);
+      // файлы медиа можно оставить (не критично) или удалить по одному — для простоты оставляем
     }
 
-    // ---------- Просмотр альбома ----------
+    // ---------- Просмотр ----------
     function openViewer(albumId) {
       const album = albumsCache.find(a => a.id === albumId);
       if (!album) return;
@@ -904,12 +977,18 @@
         ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:8px;">${formatDate(album.date)}</div>`
         : "";
       descEl.innerHTML = dateLine + (album.description
-        ? album.description.replace(/\n/g, "<br>")
+        ? String(album.description).replace(/\n/g, "<br>")
         : "<span style='color:var(--ink-muted)'>Описание отсутствует</span>");
 
-      const mediaGrid = document.getElementById("albumViewerGrid");
-      const media = Array.isArray(album.media) ? album.media : [];
+      const photos = Array.isArray(album.photos) ? album.photos : [];
+      const videos = Array.isArray(album.videos) ? album.videos : [];
+      const media = [
+        ...photos.map(url => ({ url, type: "image" })),
+        ...videos.map(url => ({ url, type: "video" }))
+      ];
+
       document.getElementById("albumViewerCount").textContent = `Материалов: ${media.length}`;
+      const mediaGrid = document.getElementById("albumViewerGrid");
 
       if (!media.length) {
         mediaGrid.innerHTML = `<p style="color:var(--ink-muted);">В этом альбоме пока нет материалов.</p>`;
@@ -952,7 +1031,6 @@
       const images = media.filter(m => m.type !== "video");
       if (!images.length) return;
       let idx = Math.max(0, images.findIndex(img => media.indexOf(img) === startIndex));
-
       const overlay = document.createElement("div");
       overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:3000;display:flex;align-items:center;justify-content:center;flex-direction:column;";
       overlay.innerHTML = `
@@ -964,7 +1042,6 @@
           <button id="lbNext" style="padding:10px 18px;border:none;border-radius:8px;background:#fff;cursor:pointer;font-weight:600;">→</button>
         </div>`;
       document.body.appendChild(overlay);
-
       const imgEl = overlay.querySelector("#lbImg");
       const counter = overlay.querySelector("#lbCounter");
       function show(i) {
@@ -1006,16 +1083,9 @@
       document.getElementById("albDesc").value = album.description || "";
       document.getElementById("albumFormModalTitle").textContent = "Редактировать альбом";
       document.getElementById("currentCoverHint").style.display = album.coverUrl ? "block" : "none";
-
-      // существующие фото (с id)
-      editingExistingMedia = (album.media || []).filter(m => m.type === "image");
-
+      editingExistingMedia = (album.photos || []).map(url => ({ url, type: "image" }));
       const videoLinks = document.getElementById("albVideoLinks");
-      if (videoLinks) {
-        const vids = (album.media || []).filter(m => m.type === "video").map(m => m.url);
-        videoLinks.value = vids.join("\n");
-      }
-
+      if (videoLinks) videoLinks.value = (album.videos || []).join("\n");
       renderExistingMedia();
       document.getElementById("uploadProgressWrap").style.display = "none";
       formOverlay.classList.add("open");
@@ -1024,10 +1094,7 @@
     function renderExistingMedia() {
       const block = document.getElementById("existingMediaBlock");
       const list = document.getElementById("existingMediaList");
-      if (!editingExistingMedia.length) {
-        block.style.display = "none";
-        return;
-      }
+      if (!editingExistingMedia.length) { block.style.display = "none"; return; }
       block.style.display = "block";
       list.innerHTML = editingExistingMedia.map((item, i) => `
         <div class="editor-thumb-card">
@@ -1047,7 +1114,7 @@
 
     albumForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return alert("Нужна авторизация редактора");
+      if (!isEditor || !githubToken) return alert("Нужна авторизация редактора и GitHub Token");
 
       const editId = document.getElementById("editAlbumId").value;
       const title = document.getElementById("albTitle").value.trim();
@@ -1069,107 +1136,104 @@
       progressBar.style.width = "5%";
 
       try {
-        // 1. Создаём / обновляем документ альбома (без тяжёлых фото)
-        let albumId = editId;
+        const albumId = editId || makeId();
+        const photoUrls = editingExistingMedia.filter(m => m.type === "image").map(m => m.url);
         let coverUrl = editId ? (activeAlbum?.coverUrl || "") : "";
 
+        // Обложка
         if (coverFile) {
-          statusText.textContent = "Сжатие обложки...";
-          progressBar.style.width = "10%";
-          coverUrl = await compressImageToBase64(coverFile, 900, 0.7);
+          statusText.textContent = "Загрузка обложки на GitHub...";
+          progressBar.style.width = "12%";
+          const blob = await compressImageToBlob(coverFile, 1000, 0.75);
+          const b64 = await blobToRawBase64(blob);
+          const path = `${MEDIA_ROOT}/${albumId}/cover.jpg`;
+          let sha = null;
+          try {
+            const existing = await ghGetFile(path);
+            if (existing) sha = existing.sha;
+          } catch (_) {}
+          await ghPutFile(path, b64, `Upload cover for ${albumId}`, sha);
+          coverUrl = `${location.origin}/${path}`;
+          // для raw/pages относительный путь надёжнее
+          coverUrl = `/${path}`;
         }
+
+        // Новые фото
+        for (let i = 0; i < mediaFiles.length; i++) {
+          const file = mediaFiles[i];
+          if (!file.type.startsWith("image/")) {
+            alert(`«${file.name}» пропущен — только фото`);
+            continue;
+          }
+          statusText.textContent = `Загрузка фото ${i + 1} из ${mediaFiles.length}...`;
+          progressBar.style.width = `${15 + Math.round(((i + 1) / Math.max(mediaFiles.length, 1)) * 70)}%`;
+          const blob = await compressImageToBlob(file, 1200, 0.72);
+          const b64 = await blobToRawBase64(blob);
+          const fname = `${Date.now()}_${i}.jpg`;
+          const path = `${MEDIA_ROOT}/${albumId}/${fname}`;
+          await ghPutFile(path, b64, `Upload photo ${fname} for ${albumId}`);
+          photoUrls.push(`/${path}`);
+        }
+
+        if (!coverUrl && photoUrls.length) coverUrl = photoUrls[0];
 
         const videos = videoLinksRaw
           ? videoLinksRaw.split(/\n+/).map(l => l.trim()).filter(Boolean)
           : [];
 
-        const meta = {
+        const albumObj = {
+          id: albumId,
           title,
           date,
           tag,
           description,
           coverUrl,
+          photos: photoUrls,
           videos,
-          updatedAt: serverTimestamp()
+          createdAt: editId && activeAlbum?.createdAt ? activeAlbum.createdAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString()
         };
 
-        if (!albumId) {
-          statusText.textContent = "Создание альбома...";
-          const ref = await addDoc(collection(db, "albums"), {
-            ...meta,
-            createdAt: serverTimestamp(),
-            authorUid: currentUser.uid
-          });
-          albumId = ref.id;
-        } else {
-          await updateDoc(doc(db, "albums", albumId), meta);
-        }
+        statusText.textContent = "Сохранение списка альбомов...";
+        progressBar.style.width = "92%";
 
-        // 2. Удаляем фото, которые редактор убрал
-        if (editId) {
-          const existingSnap = await getDocs(collection(db, "albums", albumId, "photos"));
-          const keepIds = new Set(editingExistingMedia.filter(m => m.id).map(m => m.id));
-          for (const d of existingSnap.docs) {
-            if (!keepIds.has(d.id)) {
-              await deleteDoc(d.ref);
-            }
-          }
-        }
+        let next = albumsCache.slice();
+        const idx = next.findIndex(a => a.id === albumId);
+        if (idx >= 0) next[idx] = albumObj;
+        else next.unshift(albumObj);
 
-        // 3. Добавляем новые фото — каждое отдельным документом
-        let orderBase = editingExistingMedia.length;
-        for (let i = 0; i < mediaFiles.length; i++) {
-          const file = mediaFiles[i];
-          if (!file.type.startsWith("image/")) {
-            alert(`Файл «${file.name}» пропущен — можно только фото`);
-            continue;
-          }
-          statusText.textContent = `Обработка фото ${i + 1} из ${mediaFiles.length}...`;
-          progressBar.style.width = `${15 + Math.round(((i + 1) / Math.max(mediaFiles.length, 1)) * 75)}%`;
-
-          const base64 = await compressImageToBase64(file, 1000, 0.65);
-          await addDoc(collection(db, "albums", albumId, "photos"), {
-            url: base64,
-            type: "image",
-            order: orderBase + i,
-            createdAt: serverTimestamp()
-          });
-        }
-
-        // Если обложки нет — ставим первое фото
-        if (!coverUrl) {
-          const photosSnap = await getDocs(collection(db, "albums", albumId, "photos"));
-          if (!photosSnap.empty) {
-            const first = photosSnap.docs[0].data();
-            await updateDoc(doc(db, "albums", albumId), { coverUrl: first.url });
-          }
-        }
+        await saveAlbumsIndex(next, editId ? `Update album: ${title}` : `Create album: ${title}`);
 
         progressBar.style.width = "100%";
-        statusText.textContent = "Готово!";
+        statusText.textContent = "Готово! Через 10–30 сек появится на сайте.";
         formOverlay.classList.remove("open");
-        await fetchAlbums();
+
+        // GitHub Pages обновляется не мгновенно — покажем из кэша сразу
+        albumsCache = next;
+        renderAlbumsGrid();
       } catch (err) {
         console.error(err);
-        alert("Ошибка: " + (err.message || "неизвестная ошибка"));
+        alert("Ошибка: " + (err.message || err));
       } finally {
         submitBtn.disabled = false;
         progressWrap.style.display = "none";
       }
     });
 
-    // Удаление из просмотрщика
     document.getElementById("viewerDeleteAlbumBtn")?.addEventListener("click", async () => {
-      if (!activeAlbum || !currentUser) return;
+      if (!activeAlbum || !isEditor) return;
       if (!confirm(`Удалить альбом «${activeAlbum.title}»?`)) return;
       try {
-        await deleteAlbumCompletely(activeAlbum.id);
+        await deleteAlbum(activeAlbum.id);
         document.getElementById("albumViewerOverlay")?.classList.remove("open");
         await fetchAlbums();
-      } catch {
-        alert("Ошибка удаления");
+      } catch (err) {
+        alert("Ошибка удаления: " + (err.message || err));
       }
     });
+
+    // старт
+    fetchAlbums();
   </script>
   </script>
 
@@ -1265,66 +1329,71 @@
       });
     });
 
-    // Преподаватели
-   const teachersData = [
-      { id: 32, name: "Страчкова Наталья Васильевна", position: "Декан факультета, доцент кафедры туризма", interests: "Туризм, рекреационная география, управление образованием", dept: "tourism", photo: null },
-      { id: 42, name: "Гребнев Артём Николаевич", position: "Заместитель декана по воспитательной работе", interests: "Воспитательная работа, туризм", dept: "tourism", photo: null },
-      { id: 1, name: "Швец Александра Борисовна", position: "Заведующий кафедрой социально-экономической географии", interests: "Социально-экономическая география, региональное развитие", dept: "socio", photo: null },
-      { id: 2, name: "Воронин Игорь Николаевич", position: "Профессор кафедры социально-экономической географии", interests: "Экономическая география, география населения", dept: "socio", photo: null },
-      { id: 3, name: "Вольхин Денис Антонович", position: "Доцент кафедры социально-экономической географии", interests: "Социально-экономическая география", dept: "socio", photo: null },
-      { id: 4, name: "Киселёв Сергей Николаевич", position: "Доцент кафедры социально-экономической географии", interests: "Экономическая география, геоинформатика", dept: "socio", photo: null },
+    // Преподаватели (фото лежат в папке teachers/ на сайте)
+    const teachersData = [
+      { id: 32, name: "Страчкова Наталья Васильевна", position: "Декан факультета, доцент кафедры туризма", interests: "Туризм, рекреационная география, управление образованием", dept: "tourism", photo: "teachers/strachkova.jpg" },
+      { id: 42, name: "Гребнев Артём Николаевич", position: "Заместитель декана по воспитательной работе", interests: "Воспитательная работа, туризм", dept: "tourism", photo: "teachers/grebnev.jpg" },
+      { id: 1, name: "Швец Александра Борисовна", position: "Заведующий кафедрой социально-экономической географии", interests: "Социально-экономическая география, региональное развитие", dept: "socio", photo: "teachers/shvets.jpg" },
+      { id: 2, name: "Воронин Игорь Николаевич", position: "Профессор кафедры социально-экономической географии", interests: "Экономическая география, география населения", dept: "socio", photo: "teachers/voronin.jpg" },
+      { id: 3, name: "Вольхин Денис Антонович", position: "Доцент кафедры социально-экономической географии", interests: "Социально-экономическая география", dept: "socio", photo: "teachers/volkhin.jpg" },
+      { id: 4, name: "Киселёв Сергей Николаевич", position: "Доцент кафедры социально-экономической географии", interests: "Экономическая география, геоинформатика", dept: "socio", photo: "teachers/kiselev.jpg" },
       { id: 5, name: "Ожегова Людмила Александровна", position: "Доцент кафедры социально-экономической географии", interests: "Социально-экономическая география Крыма", dept: "socio", photo: null },
-      { id: 6, name: "Бобра Татьяна Валентиновна", position: "Заведующий кафедрой геоэкологии", interests: "Геоэкология, рациональное природопользование, экологический мониторинг", dept: "geoecology", photo: null },
-      { id: 7, name: "Лычак Александр Иванович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, охрана окружающей среды", dept: "geoecology", photo: null },
+      { id: 6, name: "Бобра Татьяна Валентиновна", position: "Заведующий кафедрой геоэкологии", interests: "Геоэкология, рациональное природопользование, экологический мониторинг", dept: "geoecology", photo: "teachers/bobra.jpg" },
+      { id: 7, name: "Лычак Александр Иванович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, охрана окружающей среды", dept: "geoecology", photo: "teachers/lychak.jpg" },
       { id: 8, name: "Соцкова Лидия Михайловна", position: "Доцент кафедры геоэкологии", interests: "Экология, природопользование", dept: "geoecology", photo: null },
-      { id: 9, name: "Алексашкин Игорь Владимирович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, ландшафтоведение", dept: "geoecology", photo: null },
+      { id: 9, name: "Алексашкин Игорь Владимирович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, ландшафтоведение", dept: "geoecology", photo: "teachers/aleksashkin.jpg" },
       { id: 10, name: "Смирнов Виктор Олегович", position: "Доцент кафедры геоэкологии", interests: "Экологический мониторинг, ГИС в экологии", dept: "geoecology", photo: null },
-      { id: 11, name: "Прокопов Григорий Анатольевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология", dept: "geoecology", photo: null },
-      { id: 12, name: "Рудык Александр Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Природопользование", dept: "geoecology", photo: null },
-      { id: 13, name: "Яковлев Андрей Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология Крыма", dept: "geoecology", photo: null },
+      { id: 11, name: "Прокопов Григорий Анатольевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология", dept: "geoecology", photo: "teachers/prokopov.jpg" },
+      { id: 12, name: "Рудык Александр Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Природопользование", dept: "geoecology", photo: "teachers/rudyk.jpg" },
+      { id: 13, name: "Яковлев Андрей Николаевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология Крыма", dept: "geoecology", photo: "teachers/yakovlev.jpg" },
       { id: 14, name: "Каменева Мария Юрьевна", position: "Преподаватель", interests: "Геоэкология", dept: "geoecology", photo: null },
-      { id: 22, name: "Вахрушев Борис Александрович", position: "Заведующий кафедрой физической географии и геоморфологии", interests: "Геоморфология, карстология, физическая география Крыма", dept: "physical", photo: null },
-      { id: 23, name: "Ергина Елена Ивановна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Физическая география, климатология", dept: "physical", photo: null },
-      { id: 24, name: "Позаченюк Екатерина Анатольевна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Ландшафтоведение, физическая география", dept: "physical", photo: null },
-      { id: 25, name: "Амеличев Геннадий Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Геоморфология, карст", dept: "physical", photo: null },
-      { id: 26, name: "Блага Николай Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Физическая география", dept: "physical", photo: null },
+      { id: 22, name: "Вахрушев Борис Александрович", position: "Заведующий кафедрой физической географии и геоморфологии", interests: "Геоморфология, карстология, физическая география Крыма", dept: "physical", photo: "teachers/vakhrushev.jpg" },
+      { id: 23, name: "Ергина Елена Ивановна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Физическая география, климатология", dept: "physical", photo: "teachers/ergina.jpg" },
+      { id: 24, name: "Позаченюк Екатерина Анатольевна", position: "Профессор кафедры физической географии и геоморфологии", interests: "Ландшафтоведение, физическая география", dept: "physical", photo: "teachers/pozachenyuk.jpg" },
+      { id: 25, name: "Амеличев Геннадий Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Геоморфология, карст", dept: "physical", photo: "teachers/amelichev.jpg" },
+      { id: 26, name: "Блага Николай Николаевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Физическая география", dept: "physical", photo: "teachers/blaga.jpg" },
       { id: 27, name: "Михайлов Владислав Анатольевич", position: "Доцент кафедры физической географии и геоморфологии", interests: "Геоморфология, ландшафты", dept: "physical", photo: null },
       { id: 28, name: "Токарев Сергей Викторович", position: "Доцент кафедры физической географии и геоморфологии", interests: "Физическая география, гидрология", dept: "physical", photo: null },
       { id: 29, name: "Калинчук Ирина Васильевна", position: "Старший преподаватель", interests: "Физическая география", dept: "physical", photo: null },
       { id: 30, name: "Пенно Мария Владимировна", position: "Старший преподаватель", interests: "Геоморфология", dept: "physical", photo: null },
-      { id: 31, name: "Самохин Геннадий Викторович", position: "Старший преподаватель", interests: "Физическая география", dept: "physical", photo: null },
-      { id: 33, name: "Яковенко Ирина Михайловна", position: "Заведующий кафедрой туризма", interests: "Туризм, рекреационная география, туроперейтинг", dept: "tourism", photo: null },
-      { id: 34, name: "Вахрушев Игорь Борисович", position: "Доцент кафедры туризма", interests: "Туризм, экскурсоведение", dept: "tourism", photo: null },
+      { id: 31, name: "Самохин Геннадий Викторович", position: "Старший преподаватель", interests: "Физическая география", dept: "physical", photo: "teachers/samokhin.jpg" },
+      { id: 33, name: "Яковенко Ирина Михайловна", position: "Заведующий кафедрой туризма", interests: "Туризм, рекреационная география, туроперейтинг", dept: "tourism", photo: "teachers/yakovenko.jpg" },
+      { id: 34, name: "Вахрушев Игорь Борисович", position: "Доцент кафедры туризма", interests: "Туризм, экскурсоведение", dept: "tourism", photo: "teachers/vakhrushevir.jpg" },
       { id: 35, name: "Воронина Анна Борисовна", position: "Доцент кафедры туризма", interests: "Туристская деятельность", dept: "tourism", photo: null },
-      { id: 36, name: "Гуров Сергей Александрович", position: "Доцент кафедры туризма", interests: "Туризм, маркетинг туристических услуг", dept: "tourism", photo: null },
-      { id: 37, name: "Дугаренко Игорь Анатольевич", position: "Доцент кафедры туризма", interests: "Туризм, организация туроператорской деятельности", dept: "tourism", photo: null },
-      { id: 38, name: "Кочеткова Наталия Викторовна", position: "Доцент кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
-      { id: 39, name: "Логвина Елена Владимировна", position: "Доцент кафедры туризма", interests: "Рекреационная география, туризм", dept: "tourism", photo: null },
-      { id: 40, name: "Лукьяненко Екатерина Алексеевна", position: "Доцент кафедры туризма", interests: "Туризм, гостиничный сервис", dept: "tourism", photo: null },
+      { id: 36, name: "Гуров Сергей Александрович", position: "Доцент кафедры туризма", interests: "Туризм, маркетинг туристических услуг", dept: "tourism", photo: "teachers/gurov.jpg" },
+      { id: 37, name: "Дугаренко Игорь Анатольевич", position: "Доцент кафедры туризма", interests: "Туризм, организация туроператорской деятельности", dept: "tourism", photo: "teachers/dugarenko.jpg" },
+      { id: 38, name: "Кочеткова Наталия Викторовна", position: "Доцент кафедры туризма", interests: "Туризм", dept: "tourism", photo: "teachers/kochetkova.jpg" },
+      { id: 39, name: "Логвина Елена Владимировна", position: "Доцент кафедры туризма", interests: "Рекреационная география, туризм", dept: "tourism", photo: "teachers/logvina.jpg" },
+      { id: 40, name: "Лукьяненко Екатерина Алексеевна", position: "Доцент кафедры туризма", interests: "Туризм, гостиничный сервис", dept: "tourism", photo: "teachers/lukyanenko.jpg" },
       { id: 43, name: "Заславский Григорий Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
-      { id: 44, name: "Коваленко Иван Михайлович", position: "Старший преподаватель кафедры туризма", interests: "Туристская деятельность", dept: "tourism", photo: null },
+      { id: 44, name: "Коваленко Иван Михайлович", position: "Старший преподаватель кафедры туризма", interests: "Туристская деятельность", dept: "tourism", photo: "teachers/kovalenko.jpg" },
       { id: 45, name: "Лобас Ксения Вадимовна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
-      { id: 47, name: "Сазонова Галина Васильевна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
+      { id: 47, name: "Сазонова Галина Васильевна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "teachers/sazonova.jpg" },
       { id: 48, name: "Трофимов Антон Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
       { id: 15, name: "Цёхла Светлана Юрьевна", position: "Заведующий кафедрой гостиничного дела", interests: "Гостиничный бизнес, управление в сфере гостеприимства", dept: "hospitality", photo: null },
-      { id: 16, name: "Нехайчук Дмитрий Валерьевич", position: "Профессор кафедры гостиничного дела", interests: "Гостиничное дело, сервис", dept: "hospitality", photo: null },
+      { id: 16, name: "Нехайчук Дмитрий Валерьевич", position: "Профессор кафедры гостиничного дела", interests: "Гостиничное дело, сервис", dept: "hospitality", photo: "teachers/nekhaychuk.jpg" },
       { id: 17, name: "Резникова Ольга Сергеевна", position: "Профессор кафедры гостиничного дела", interests: "Гостиничный менеджмент", dept: "hospitality", photo: null },
       { id: 18, name: "Карлова Анна Ивановна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничное дело", dept: "hospitality", photo: null },
       { id: 19, name: "Плугарь Елена Валерьевна", position: "Доцент кафедры гостиничного дела", interests: "Гостеприимство, сервис", dept: "hospitality", photo: null },
       { id: 20, name: "Почупайло Ольга Евгеньевна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничный бизнес", dept: "hospitality", photo: null },
-      { id: 21, name: "Стахно Наталья Дмитриевна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничное дело, туризм", dept: "hospitality", photo: null }
+      { id: 21, name: "Стахно Наталья Дмитриевна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничное дело, туризм", dept: "hospitality", photo: "teachers/stakhno.jpg" }
     ];
 
     function renderTeachers(filter = 'all') {
       const grid = document.getElementById('teachersGrid');
       if (!grid) return;
       const filtered = filter === 'all' ? teachersData : teachersData.filter(t => t.dept === filter);
-      grid.innerHTML = filtered.map(t => `
+      const placeholderSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+      grid.innerHTML = filtered.map(t => {
+        const photoHtml = t.photo
+          ? `<img src="${t.photo}" alt="${t.name}" loading="lazy">`
+          : placeholderSvg;
+        return `
         <div class="teacher-card">
-          <div class="teacher-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div class="teacher-photo">${photoHtml}</div>
           <div class="teacher-info"><h4>${t.name}</h4><div class="teacher-position">${t.position}</div><div class="teacher-interests">${t.interests}</div></div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
