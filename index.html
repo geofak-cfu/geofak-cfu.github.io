@@ -1764,7 +1764,7 @@
           <div class="program-card-body">
             <div class="info-row"><span class="info-label">Экзамены</span><div class="exams-list">${p.exams.map(e => `<span class="exam-tag ${e.required ? 'required' : ''}">${e.name} (мин. ${e.min})</span>`).join('')}</div></div>
             <div class="info-row"><span class="info-label">Проходной балл</span><div class="scores-grid"><div class="score-box budget"><div class="score-label">Бюджет</div><div class="score-num">${p.passScore.budget}</div></div><div class="score-box"><div class="score-label">Платно</div><div class="score-num">${p.passScore.paid}</div></div></div></div>
-            <div class="info-row"><span class="info-label">Места</span><div class="places-row"><span>Бюджет: ${p.places.budget}</span><span>Платно: ${p.places.paid}</span></div></div>
+            <div class="info-row"><span class="info-label">Места</span><div class="places-row"><span>Бюджет: ${p.places.budget}</span><span>Коммерция: ${p.places.paid}</span></div></div>
             <div class="price-block"><div class="price-year">Стоимость ${p.price.academicYear}</div><div class="price-main">${p.price.year.toLocaleString()} ₽ / год</div><div class="price-semester">${p.price.semester.toLocaleString()} ₽ / семестр</div></div>
           </div>
         </div>
