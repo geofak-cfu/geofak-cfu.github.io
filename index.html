@@ -112,7 +112,15 @@
     .life-card h3 { font-size: 16px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
     .life-card p { font-size: 13px; color: var(--ink-muted); line-height: 1.45; }
     .life-card.tall p { color: rgba(255, 255, 255, 0.85); }
-    .life-card-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); margin-top: 14px; background: var(--surface); }
+    .life-card-photo {
+  width: 100%;
+  height: 260px; /* нужная высота в пикселях */
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  margin-top: 14px;
+  background: var(--surface);
+}
     .life-card.tall .life-card-photo { border-color: rgba(255, 255, 255, 0.25); }
     .life-album-count { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
     .life-card.tall .life-album-count { color: #D9F2EA; }
