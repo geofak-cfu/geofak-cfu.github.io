@@ -1,6 +1,18 @@
 {
   "albums": [
     {
+      "id": "mx69xt1m5kq19y",
+      "title": "Фестиваль \"Единство\"",
+      "date": "",
+      "tag": "Событие",
+      "description": "",
+      "coverUrl": "/media/albums/mx69xt1m5kq19y/cover.jpg",
+      "photos": [],
+      "videos": [],
+      "createdAt": "2026-12-02T15:22:01.287Z",
+      "updatedAt": "2026-12-02T15:22:01.287Z"
+    },
+    {
       "id": "mx58mdohlkbkg4",
       "title": "Географический диктант 2026",
       "date": "2026-11-22",
