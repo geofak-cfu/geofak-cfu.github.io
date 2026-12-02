@@ -284,9 +284,9 @@
     .teachers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
     .teacher-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; display: flex; flex-direction: column; }
     .teacher-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--line-strong); }
-    .teacher-photo { width: 100%; aspect-ratio: 4 / 3; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .teacher-photo { width: 100%; aspect-ratio: 1 / 1; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .teacher-photo svg { width: 44px; height: 44px; opacity: 0.4; color: var(--accent); }
-    .teacher-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .teacher-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
     .teacher-info { padding: 16px; }
     .teacher-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 5px; line-height: 1.3; }
     .teacher-position { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 7px; line-height: 1.35; }
@@ -347,7 +347,7 @@
         <a href="#about">О Геофаке</a>
         <a href="#life">Жизнь ГЕОФАКА</a>
         <a href="#programs">Программы</a>
-        <a href="#applications">Заявление</a>
+        <a href="#applications">Заявления</a>
         <a href="#schedule">Расписание</a>
         <a href="#teachers">Преподаватели</a>
         <a href="#contacts">Контакты</a>
@@ -365,8 +365,8 @@
     <a href="#news" class="mobile-link">Новости</a>
     <a href="#about" class="mobile-link">О Геофаке</a>
     <a href="#life" class="mobile-link">Жизнь ГЕОФАКА</a>
-    <a href="#programs" class="mobile-link">Программы</a>
-    <a href="#applications" class="mobile-link">Заявление</a>
+    <a href="#programs" class="mobile-link">Программы</a> 
+    <a href="#applications" class="mobile-link">Заявления</a>
     <a href="#schedule" class="mobile-link">Расписание</a>
     <a href="#teachers" class="mobile-link">Преподаватели</a>
     <a href="#contacts" class="mobile-link">Контакты</a>
@@ -446,11 +446,11 @@
   </section>
   <section class="applications-section" id="applications">
     <div class="container">
-      <div class="section-header"><span class="section-kicker">05 · Документы и обращения</span><h2>Заявление</h2><p>Заказ справки об обучении и подача заявления на получение койко-места в общежитии</p></div>
+      <div class="section-header"><span class="section-kicker">05 · Документы и обращения</span><h2>Заявления</h2><p>Важные документы, заявления, справки</p></div>
       <div class="applications-grid">
         <article class="app-card">
           <div class="app-card-top">
-            <span class="app-badge">Онлайн-форма</span><h3>Справка об обучении</h3><p>Оформление справки об обучении через форму Яндекс Форм. Отсканируйте QR-код камерой телефона или перейдите по ссылке.</p>
+            <span class="app-badge">Онлайн-форма</span><h3>Справка об обучении</h3><p>Оформление справки об обучении через форму Яндекс Форм. Отсканируйте QR-код камерой телефона или перейдите по ссылке. Справка будет готова через 3 рабочих дня, забирать - в деканате, ауд. 436</p>
             <div class="qr-box"><a href="https://forms.yandex.ru/u/68835593e010db06e822b92a/" target="_blank" rel="noopener" class="qr-link" title="Перейти к форме оформления справки об обучении"><img src="qr-spravka.png" alt="QR-код" width="96" height="96"></a><div class="qr-caption"><strong>QR-код и ссылка на форму</strong><span>Нажмите на QR-код или кнопку ниже, чтобы открыть форму заполнения.</span></div></div>
           </div>
           <div class="app-actions"><a href="https://forms.yandex.ru/u/68835593e010db06e822b92a/" target="_blank" rel="noopener" class="btn btn-primary">Перейти к заполнению формы <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></a></div>
@@ -461,7 +461,7 @@
             <ol class="dorm-steps">
               <li>Скачайте и заполните бланк заявления.</li><li>Приложите копию паспорта (стр. 2, 3, 5) и документ о льготе — если есть.</li>
               <li><strong>Дистанционно:</strong> отправьте заявление и сканы на <a href="mailto:strachkova_nv@cfuv.ru">strachkova_nv@cfuv.ru</a>. Оригинал заявления и копии документов принесите при получении ордера.</li>
-              <li><strong>Очно:</strong> 18–21 августа, ауд. 436-А, с 10:00 до 15:00.</li>
+              <li></strong> Актуальная информация о подачи заявлений будет размещаться ближе к августу 2027 года</li>
             </ol>
             <p class="dorm-note">Комиссия сформирует списки с учётом льготных категорий. О выдаче ордеров сообщим отдельно. Вопросы — в <a href="https://max.ru/join/dLZkoOsvIsk2JKLxgGyykmzuyJXv4N2P6pqZM8_TVjU" target="_blank" rel="noopener">чате первокурсников в Max</a>, либо в личные сообщения <a href="https://vk.ru/glorfin" target="_blank" rel="noopener">Артем Гребнев</a></p>
           </div>
@@ -629,7 +629,7 @@
     // !!! ВПИШИ СЮДА СВОЙ GITHUB TOKEN (один раз) !!!
     // Fine-grained: Contents Read/write только к репозиторию сайта
     // Пример: "ghp_xxxxxxxx" или "github_pat_xxxxxxxx"
-    const GITHUB_TOKEN = "";
+    const GITHUB_TOKEN = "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";
 
     const DATA_PATH = "data/albums.json";
     const MEDIA_ROOT = "media/albums";
@@ -1323,7 +1323,7 @@
       { id: 5, name: "Ожегова Людмила Александровна", position: "Доцент кафедры социально-экономической географии", interests: "Социально-экономическая география Крыма", dept: "socio", photo: "ojegova.jpg" },
       { id: 6, name: "Бобра Татьяна Валентиновна", position: "Заведующий кафедрой геоэкологии", interests: "Геоэкология, рациональное природопользование, экологический мониторинг", dept: "geoecology", photo: "bobra.jpg" },
       { id: 7, name: "Лычак Александр Иванович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, охрана окружающей среды", dept: "geoecology", photo: "lychak.jpg" },
-      { id: 8, name: "Соцкова Лидия Михайловна", position: "Доцент кафедры геоэкологии", interests: "Экология, природопользование", dept: "geoecology", photo: null },
+      { id: 8, name: "Соцкова Лидия Михайловна", position: "Доцент кафедры геоэкологии", interests: "Экология, природопользование", dept: "geoecology", photo: "sockova.jpg" },
       { id: 9, name: "Алексашкин Игорь Владимирович", position: "Доцент кафедры геоэкологии", interests: "Геоэкология, ландшафтоведение", dept: "geoecology", photo: "aleksashkin.jpg" },
       { id: 10, name: "Смирнов Виктор Олегович", position: "Доцент кафедры геоэкологии", interests: "Экологический мониторинг, ГИС в экологии", dept: "geoecology", photo: "smirnov.jpg" },
       { id: 11, name: "Прокопов Григорий Анатольевич", position: "Старший преподаватель кафедры геоэкологии", interests: "Геоэкология", dept: "geoecology", photo: "prokopov.jpg" },
@@ -1353,7 +1353,7 @@
       { id: 45, name: "Лобас Ксения Вадимовна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
       { id: 47, name: "Сазонова Галина Васильевна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "sazonova.jpg" },
       { id: 48, name: "Трофимов Антон Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "trofimov.jpg" },
-      { id: 15, name: "Цёхла Светлана Юрьевна", position: "Заведующий кафедрой гостиничного дела", interests: "Гостиничный бизнес, управление в сфере гостеприимства", dept: "hospitality", photo: null },
+      { id: 15, name: "Цёхла Светлана Юрьевна", position: "Заведующий кафедрой гостиничного дела", interests: "Гостиничный бизнес, управление в сфере гостеприимства", dept: "hospitality", photo: "cekhla.jpg" },
       { id: 16, name: "Нехайчук Дмитрий Валерьевич", position: "Профессор кафедры гостиничного дела", interests: "Гостиничное дело, сервис", dept: "hospitality", photo: "nekhaychuk.jpg" },
       { id: 17, name: "Резникова Ольга Сергеевна", position: "Профессор кафедры гостиничного дела", interests: "Гостиничный менеджмент", dept: "hospitality", photo: "reznikova.jpg" },
       { id: 18, name: "Карлова Анна Ивановна", position: "Доцент кафедры гостиничного дела", interests: "Гостиничное дело", dept: "hospitality", photo: "karlova.jpg" },
