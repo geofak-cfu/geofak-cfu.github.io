@@ -186,6 +186,115 @@
     .about-card p { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
     .about-orgs { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
     .about-orgs span { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 4px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
+    /* Расширенный редактор фотоальбомов */
+    .modal.album-editor-modal {
+      width: min(1440px, calc(100vw - 48px)) !important;
+      max-width: 1440px !important;
+      height: min(940px, calc(100vh - 40px));
+      max-height: calc(100vh - 40px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .album-editor-modal > .modal-header {
+      flex: 0 0 auto;
+      padding: 22px 30px 16px;
+    }
+    .album-editor-modal > .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 22px 30px 30px;
+    }
+    .album-editor-modal #albumEditorForm { width: 100%; }
+    .album-editor-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.1fr) minmax(440px, .9fr);
+      gap: 30px;
+      align-items: start;
+      width: 100%;
+    }
+    .album-editor-fields { min-width: 0; }
+    .album-editor-fields .form-group { margin-bottom: 18px; }
+    .album-editor-fields textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.55;
+      padding: 12px 14px;
+    }
+    .album-editor-fields input[type="text"],
+    .album-editor-fields input[type="date"],
+    .album-editor-fields input[type="file"] { min-height: 46px; }
+    .album-editor-side { min-width: 0; }
+    .album-editor-preview-card {
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg);
+    }
+    .album-editor-preview-title { font-size: 14px; font-weight: 800; margin-bottom: 14px; }
+    .album-cover-preview {
+      width: 100%;
+      height: 330px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      position: relative;
+    }
+    .album-cover-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .album-cover-preview-placeholder { font-size: 13px; padding: 20px; text-align: center; }
+    .album-editor-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 18px;
+      margin-top: 18px;
+    }
+    .album-editor-controls .form-group { margin: 0; min-width: 0; }
+    .album-editor-controls label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 7px; }
+    .album-editor-controls input,
+    .album-editor-controls select { width: 100%; max-width: 100%; }
+    .album-editor-controls input[type="range"] { min-width: 0; }
+    .album-editor-range-value { color: var(--ink-muted); font-size: 11px; margin-top: 4px; }
+    .album-editor-note { font-size: 11px; color: var(--ink-muted); line-height: 1.45; margin-top: 14px; }
+    .album-editor-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .album-editor-actions .btn-primary { flex: 1; }
+    @media (max-width: 900px) {
+      .modal.album-editor-modal {
+        width: calc(100vw - 24px) !important;
+        max-width: none !important;
+        height: calc(100vh - 24px);
+        max-height: calc(100vh - 24px);
+        border-radius: 12px;
+      }
+      .album-editor-modal > .modal-header { padding: 16px 18px 12px; }
+      .album-editor-modal > .modal-body { padding: 16px 18px 22px; }
+      .album-editor-layout { grid-template-columns: minmax(0, 1fr) !important; gap: 20px; }
+      .album-editor-side { position: static; }
+      .album-cover-preview { height: clamp(190px, 48vw, 320px) !important; }
+    }
+    @media (max-width: 520px) {
+      .album-editor-controls { grid-template-columns: minmax(0, 1fr); }
+      .album-editor-actions { flex-direction: column; }
+      .album-editor-actions button { width: 100%; }
+    }
     .life-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .life-card { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 260px; background: var(--card); border: 1px solid var(--line-strong); box-shadow: var(--shadow); transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; cursor: pointer; }
     .life-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--accent); }
@@ -664,42 +773,84 @@
   </div>
 
   <div class="modal-overlay" id="albumFormOverlay">
-    <div class="modal" role="dialog" aria-labelledby="albumFormModalTitle">
+    <div class="modal album-editor-modal" role="dialog" aria-labelledby="albumFormModalTitle">
       <div class="modal-header"><h3 id="albumFormModalTitle">Новый альбом</h3><button class="modal-close" id="closeAlbumFormModal" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
       <div class="modal-body">
         <form id="albumEditorForm">
           <input type="hidden" id="editAlbumId">
-          <div class="form-group"><label for="albTitle">Название мероприятия *</label><input type="text" id="albTitle" required placeholder="Например: День открытых дверей"></div>
-          <div class="form-group"><label for="albDate">Дата проведения</label><input type="date" id="albDate"></div>
-          <div class="form-group"><label for="albTag">Тег / категория</label><input type="text" id="albTag" placeholder="Например: Поход, Праздник, Экспедиция"></div>
-          <div class="form-group"><label for="albDesc">Описание мероприятия</label><textarea id="albDesc" placeholder="Расскажите, как всё прошло..."></textarea></div>
-          <div class="form-group">
-            <label for="albCoverFile">Обложка (главное фото)</label>
-            <input type="file" id="albCoverFile" accept="image/*">
-            <p id="currentCoverHint" style="display:none;font-size:12px;color:var(--ink-muted);margin-top:5px;">Текущая обложка сохранена. Выберите новый файл, чтобы заменить.</p>
+          <div class="album-editor-layout">
+            <div class="album-editor-fields">
+              <div class="form-group"><label for="albTitle">Название мероприятия *</label><input type="text" id="albTitle" required placeholder="Например: День открытых дверей"></div>
+              <div class="editor-form-grid">
+                <div class="form-group"><label for="albDate">Дата проведения</label><input type="date" id="albDate"></div>
+                <div class="form-group"><label for="albTag">Тег / категория</label><input type="text" id="albTag" placeholder="Поход, праздник..."></div>
+              </div>
+              <div class="form-group"><label for="albDesc">Описание мероприятия</label><textarea id="albDesc" placeholder="Расскажите, как всё прошло..."></textarea></div>
+              <div class="form-group">
+                <label for="albCoverFile">Обложка (главное фото)</label>
+                <input type="file" id="albCoverFile" accept="image/*">
+                <p id="currentCoverHint" style="display:none;font-size:12px;color:var(--ink-muted);margin-top:5px;">Текущая обложка сохранена. Выберите новый файл, чтобы заменить.</p>
+              </div>
+              <div class="form-group">
+                <label for="albMediaFiles">Фотографии альбома</label>
+                <input type="file" id="albMediaFiles" accept="image/*" multiple>
+                <p style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Можно выбрать несколько фото. Они автоматически сожмутся.</p>
+              </div>
+              <div class="form-group">
+                <label for="albVideoLinks">Ссылки на видео (YouTube, VK и др.)</label>
+                <textarea id="albVideoLinks" rows="4" placeholder="Каждая ссылка с новой строки&#10;https://youtu.be/xxxxx&#10;https://vk.com/video..."></textarea>
+                <p style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Вставляйте ссылки на видео, по одной на строку.</p>
+              </div>
+              <div id="existingMediaBlock" style="display:none;margin-bottom:14px;">
+                <label style="font-size:13px;font-weight:600;">Уже загруженные фото</label>
+                <div class="editor-photo-queue" id="existingMediaList"></div>
+              </div>
+            </div>
+            <aside class="album-editor-side">
+              <div class="album-editor-preview-card">
+                <div class="album-editor-preview-title">Предпросмотр обложки</div>
+                <div class="album-cover-preview" id="albumCoverPreview"><span class="album-cover-preview-placeholder">Выберите фотографию, чтобы настроить обложку</span></div>
+                <div class="album-editor-controls">
+                  <div class="form-group">
+                    <label for="coverRatio">Формат рамки</label>
+                    <select id="coverRatio"><option value="4/3">4:3</option><option value="16/9">16:9</option><option value="1/1">1:1</option><option value="3/4">3:4</option></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="coverHeight">Высота рамки</label>
+                    <input type="range" id="coverHeight" min="160" max="420" step="10" value="260">
+                    <div class="album-editor-range-value"><span id="coverHeightValue">260</span> px</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="coverZoom">Масштаб фото</label>
+                    <input type="range" id="coverZoom" min="100" max="220" step="5" value="100">
+                    <div class="album-editor-range-value"><span id="coverZoomValue">100</span>%</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="coverPositionX">Смещение по горизонтали</label>
+                    <input type="range" id="coverPositionX" min="0" max="100" value="50">
+                  </div>
+                  <div class="form-group">
+                    <label for="coverPositionY">Смещение по вертикали</label>
+                    <input type="range" id="coverPositionY" min="0" max="100" value="50">
+                  </div>
+                  <div class="form-group">
+                    <label for="coverTitleSize">Размер заголовка</label>
+                    <input type="range" id="coverTitleSize" min="14" max="30" value="16">
+                    <div class="album-editor-range-value"><span id="coverTitleSizeValue">16</span> px</div>
+                  </div>
+                </div>
+                <p class="album-editor-note">Настройки рамки, кадрирования и заголовка сохраняются вместе с альбомом. Перемещайте ползунки и сразу смотрите результат.</p>
+              </div>
+            </aside>
           </div>
-          <div class="form-group">
-            <label for="albMediaFiles">Фотографии</label>
-            <input type="file" id="albMediaFiles" accept="image/*" multiple>
-            <p style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Можно выбрать несколько фото. Они автоматически сожмутся.</p>
-          </div>
-          <div class="form-group">
-            <label for="albVideoLinks">Ссылки на видео (YouTube, VK и др.)</label>
-            <textarea id="albVideoLinks" rows="3" placeholder="Каждая ссылка с новой строки&#10;https://youtu.be/xxxxx&#10;https://vk.com/video..."></textarea>
-            <p style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Видеофайлы напрямую загружать нельзя на бесплатном тарифе. Вставляйте ссылки.</p>
-          </div>
-          <div id="existingMediaBlock" style="display:none;margin-bottom:14px;">
-            <label style="font-size:13px;font-weight:600;">Уже загруженные фото</label>
-            <div class="editor-photo-queue" id="existingMediaList"></div>
-          </div>
-          <div id="uploadProgressWrap" style="display:none;margin-bottom:14px;">
+          <div id="uploadProgressWrap" style="display:none;margin-top:18px;">
             <div style="height:6px;background:var(--surface);border-radius:3px;overflow:hidden;">
               <div id="uploadProgressBar" style="height:100%;width:0;background:var(--accent);transition:width 0.2s;"></div>
             </div>
             <p id="uploadStatusText" style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Обработка...</p>
           </div>
-          <div style="display:flex;gap:10px;">
-            <button type="submit" class="btn btn-primary" style="flex:1;" id="saveAlbumSubmitBtn">Сохранить альбом</button>
+          <div class="album-editor-actions">
+            <button type="submit" class="btn btn-primary" id="saveAlbumSubmitBtn">Сохранить альбом</button>
             <button type="button" class="btn btn-outline" id="cancelAlbumFormBtn">Отмена</button>
           </div>
         </form>
@@ -1028,6 +1179,10 @@
         const isFeatured = idx === 0;
         const dateLabel = alb.date ? formatDate(alb.date) : "";
         const cover = alb.coverUrl || (photos[0] || "");
+        const coverSettings = alb.coverSettings || {};
+        const coverHeight = Math.max(140, Math.min(520, Number(coverSettings.height) || 260));
+        const titleSize = Math.max(12, Math.min(34, Number(coverSettings.titleSize) || 16));
+        const coverStyle = `height:${coverHeight}px;object-position:${Number(coverSettings.positionX ?? 50)}% ${Number(coverSettings.positionY ?? 50)}%;`;
         return `
           <article class="life-card${isFeatured ? " tall" : ""}" data-open-id="${alb.id}">
             <div>
@@ -1041,10 +1196,10 @@
                   </svg>
                 </span>
               </div>
-              ${cover ? `<img src="${cover}" alt="" class="life-card-photo" loading="lazy">` : ""}
+              ${cover ? `<img src="${cover}" alt="" class="life-card-photo" loading="lazy" style="${coverStyle}">` : ""}
             </div>
             <div class="life-card-body">
-              <h3>${alb.title || "Без названия"}</h3>
+              <h3 style="font-size:${titleSize}px">${alb.title || "Без названия"}</h3>
               ${dateLabel ? `<p style="font-size:12px;margin-bottom:4px;opacity:0.85;">${dateLabel}</p>` : ""}
               <p class="life-card-desc-collapsed">${alb.description || ""}</p>
               <span class="life-album-count">Материалов: ${mediaCount} · Открыть альбом →</span>
@@ -1180,6 +1335,122 @@
       overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
     }
 
+    // ---------- Настройки и предпросмотр обложки ----------
+    let coverPreviewUrl = "";
+    let coverCurrentImage = null;
+
+    function coverControl(id, fallback) {
+      const el = document.getElementById(id);
+      return el ? el.value : fallback;
+    }
+
+    function updateCoverPreview() {
+      const preview = document.getElementById("albumCoverPreview");
+      if (!preview) return;
+      const ratio = coverControl("coverRatio", "4/3");
+      const height = Number(coverControl("coverHeight", 260));
+      const zoom = Number(coverControl("coverZoom", 100));
+      const x = Number(coverControl("coverPositionX", 50));
+      const y = Number(coverControl("coverPositionY", 50));
+      const titleSize = Number(coverControl("coverTitleSize", 16));
+      preview.style.aspectRatio = ratio.replace("/", " / ");
+      preview.style.height = `${height}px`;
+      preview.style.aspectRatio = "auto";
+      preview.querySelector(".album-cover-preview-placeholder")?.remove();
+      let img = preview.querySelector("img");
+      if (coverPreviewUrl) {
+        if (!img) {
+          img = document.createElement("img");
+          preview.replaceChildren(img);
+        }
+        img.onerror = () => {
+          img.remove();
+          if (!preview.querySelector(".album-cover-preview-placeholder")) {
+            const fallback = document.createElement("span");
+            fallback.className = "album-cover-preview-placeholder";
+            fallback.textContent = "Не удалось загрузить текущую обложку. Выберите новое фото.";
+            preview.appendChild(fallback);
+          }
+        };
+        img.src = coverPreviewUrl;
+        img.style.objectFit = "cover";
+        img.style.objectPosition = `${x}% ${y}%`;
+        img.style.transform = `scale(${zoom / 100})`;
+      } else if (!img) {
+        preview.innerHTML = '<span class="album-cover-preview-placeholder">Выберите фотографию, чтобы настроить обложку</span>';
+      }
+      const ratioParts = ratio.split("/").map(Number);
+      preview.style.aspectRatio = `${ratioParts[0]} / ${ratioParts[1]}`;
+      const h = document.getElementById("coverHeightValue");
+      const z = document.getElementById("coverZoomValue");
+      const t = document.getElementById("coverTitleSizeValue");
+      if (h) h.textContent = height;
+      if (z) z.textContent = zoom;
+      if (t) t.textContent = titleSize;
+    }
+
+    function loadCoverPreview(url) {
+      coverPreviewUrl = url || "";
+      updateCoverPreview();
+    }
+
+    function resetCoverControls(settings = {}) {
+      const values = {
+        coverRatio: settings.ratio || "4/3",
+        coverHeight: settings.height || 260,
+        coverZoom: settings.zoom || 100,
+        coverPositionX: settings.positionX ?? 50,
+        coverPositionY: settings.positionY ?? 50,
+        coverTitleSize: settings.titleSize || 16
+      };
+      Object.entries(values).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value;
+      });
+      updateCoverPreview();
+    }
+
+    ["coverRatio", "coverHeight", "coverZoom", "coverPositionX", "coverPositionY", "coverTitleSize"]
+      .forEach(id => document.getElementById(id)?.addEventListener("input", updateCoverPreview));
+
+    document.getElementById("albCoverFile")?.addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (coverPreviewUrl.startsWith("blob:")) URL.revokeObjectURL(coverPreviewUrl);
+      coverPreviewUrl = URL.createObjectURL(file);
+      updateCoverPreview();
+    });
+
+    async function createCroppedCoverBlob(file, settings) {
+      const image = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+      const [rw, rh] = settings.ratio.split("/").map(Number);
+      const targetRatio = rw / rh;
+      const sourceRatio = image.width / image.height;
+      let cropW = image.width, cropH = image.height;
+      if (sourceRatio > targetRatio) cropW = image.height * targetRatio;
+      else cropH = image.width / targetRatio;
+      const zoom = settings.zoom / 100;
+      cropW /= zoom;
+      cropH /= zoom;
+      const maxX = image.width - cropW;
+      const maxY = image.height - cropH;
+      const sx = Math.max(0, Math.min(maxX, maxX * settings.positionX / 100));
+      const sy = Math.max(0, Math.min(maxY, maxY * settings.positionY / 100));
+      const canvas = document.createElement("canvas");
+      const outW = 1200;
+      const outH = Math.round(outW / targetRatio);
+      canvas.width = outW;
+      canvas.height = outH;
+      canvas.getContext("2d").drawImage(image, sx, sy, cropW, cropH, 0, 0, outW, outH);
+      URL.revokeObjectURL(image.src);
+      return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.86));
+    }
+
     // ---------- Создание / редактирование ----------
     const formOverlay = document.getElementById("albumFormOverlay");
     const albumForm = document.getElementById("albumEditorForm");
@@ -1192,6 +1463,8 @@
       document.getElementById("existingMediaBlock").style.display = "none";
       document.getElementById("uploadProgressWrap").style.display = "none";
       editingExistingMedia = [];
+      resetCoverControls();
+      loadCoverPreview("");
       const vl = document.getElementById("albVideoLinks");
       if (vl) vl.value = "";
       formOverlay.classList.add("open");
@@ -1208,6 +1481,8 @@
       document.getElementById("albDesc").value = album.description || "";
       document.getElementById("albumFormModalTitle").textContent = "Редактировать альбом";
       document.getElementById("currentCoverHint").style.display = album.coverUrl ? "block" : "none";
+      resetCoverControls(album.coverSettings || {});
+      loadCoverPreview(album.coverUrl || "");
       editingExistingMedia = (album.photos || []).map(url => ({ url, type: "image" }));
       const videoLinks = document.getElementById("albVideoLinks");
       if (videoLinks) videoLinks.value = (album.videos || []).join("\n");
@@ -1270,7 +1545,15 @@
         if (coverFile) {
           statusText.textContent = "Загрузка обложки на GitHub...";
           progressBar.style.width = "12%";
-          const blob = await compressImageToBlob(coverFile, 1000, 0.75);
+          const cropSettings = {
+            ratio: coverControl("coverRatio", "4/3"),
+            height: Number(coverControl("coverHeight", 260)),
+            zoom: Number(coverControl("coverZoom", 100)),
+            positionX: Number(coverControl("coverPositionX", 50)),
+            positionY: Number(coverControl("coverPositionY", 50)),
+            titleSize: Number(coverControl("coverTitleSize", 16))
+          };
+          const blob = await createCroppedCoverBlob(coverFile, cropSettings);
           const b64 = await blobToRawBase64(blob);
           const path = `${MEDIA_ROOT}/${albumId}/cover.jpg`;
           let sha = null;
@@ -1314,6 +1597,14 @@
           tag,
           description,
           coverUrl,
+          coverSettings: {
+            ratio: coverControl("coverRatio", "4/3"),
+            height: Number(coverControl("coverHeight", 260)),
+            zoom: Number(coverControl("coverZoom", 100)),
+            positionX: Number(coverControl("coverPositionX", 50)),
+            positionY: Number(coverControl("coverPositionY", 50)),
+            titleSize: Number(coverControl("coverTitleSize", 16))
+          },
           photos: photoUrls,
           videos,
           createdAt: editId && activeAlbum?.createdAt ? activeAlbum.createdAt : new Date().toISOString(),
