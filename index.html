@@ -169,6 +169,13 @@
     .news-layout { display: grid; grid-template-columns: 1fr 310px; gap: 28px; align-items: start; }
     .vk-feed-wrap { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line-strong); box-shadow: var(--shadow); overflow: hidden; min-height: 640px; }
     .vk-feed-wrap #vk_groups { width: 100% !important; }
+    @media (max-width: 780px) {
+      .vk-feed-wrap { min-height: 340px; max-height: 360px; }
+      .news-section { padding-top: 36px; }
+    }
+    @media (max-width: 560px) {
+      .vk-feed-wrap { min-height: 300px; max-height: 320px; }
+    }
     .news-sidebar { display: flex; flex-direction: column; gap: 16px; position: sticky; top: calc(var(--header-h) + 20px); }
     .news-sidebar-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 20px; }
     .news-sidebar-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
@@ -1880,10 +1887,13 @@
   <script type="text/javascript">
     document.addEventListener("DOMContentLoaded", function () {
       if (typeof VK !== "undefined" && document.getElementById("vk_groups")) {
+        var vkH = 640;
+        if (window.innerWidth <= 560) vkH = 300;
+        else if (window.innerWidth <= 780) vkH = 340;
         VK.Widgets.Group("vk_groups", {
           mode: 4,
           wide: 1,
-          height: 640,
+          height: vkH,
           width: "auto",
           color1: "FFFFFF",
           color2: "17201D",
