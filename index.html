@@ -1160,15 +1160,24 @@
     async function saveAlbumsIndex(albums, message) {
       const payload = JSON.stringify({ albums }, null, 2);
       const content = utf8ToBase64(payload);
-      // актуальный sha
-      try {
-        const file = await ghGetFile(DATA_PATH);
-        albumsFileSha = file ? file.sha : null;
-      } catch (_) { albumsFileSha = null; }
-
-      const result = await ghPutFile(DATA_PATH, content, message, albumsFileSha);
-      albumsFileSha = result.content?.sha || albumsFileSha;
-      albumsCache = albums;
+      // GitHub 409 = SHA устарел. Берём свежий SHA и пробуем до 3 раз.
+      let lastErr = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const file = await ghGetFile(DATA_PATH);
+          const sha = file ? file.sha : null;
+          const result = await ghPutFile(DATA_PATH, content, message, sha);
+          albumsFileSha = result.content?.sha || sha;
+          albumsCache = albums;
+          return;
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err && err.message || err);
+          if (!msg.includes("409") && !msg.toLowerCase().includes("does not match")) throw err;
+          await new Promise(r => setTimeout(r, 350 * (attempt + 1)));
+        }
+      }
+      throw lastErr || new Error("Не удалось сохранить albums.json");
     }
 
     function renderAlbumsGrid() {
@@ -1247,9 +1256,19 @@
     }
 
     async function deleteAlbum(albumId) {
-      const albums = albumsCache.filter(a => a.id !== albumId);
+      // Берём актуальный список с GitHub, чтобы не затереть чужие правки
+      let albums = albumsCache.slice();
+      try {
+        const file = await ghGetFile(DATA_PATH);
+        if (file && file.content) {
+          const json = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g, "")))));
+          if (Array.isArray(json.albums)) albums = json.albums;
+          albumsFileSha = file.sha;
+        }
+      } catch (_) {}
+      albums = albums.filter(a => a.id !== albumId);
       await saveAlbumsIndex(albums, `Delete album ${albumId}`);
-      // файлы медиа можно оставить (не критично) или удалить по одному — для простоты оставляем
+      // медиа-файлы в media/albums можно оставить — на список альбомов не влияют
     }
 
     // ---------- Просмотр ----------
