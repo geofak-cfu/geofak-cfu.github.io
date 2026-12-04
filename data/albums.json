@@ -1,6 +1,28 @@
 {
   "albums": [
     {
+      "id": "mx8tpb4yfq69q3",
+      "title": "123",
+      "date": "",
+      "tag": "Событие",
+      "description": "",
+      "coverUrl": "/media/albums/mx8tpb4yfq69q3/cover.jpg",
+      "coverSettings": {
+        "ratio": "4/3",
+        "height": 370,
+        "zoom": 100,
+        "positionX": 18,
+        "positionY": 67,
+        "titleSize": 16
+      },
+      "photos": [],
+      "videos": [
+        "https://vkvideo.ru/video-203740478_456239098?list=38bf26e1f143c137c2"
+      ],
+      "createdAt": "2026-12-04T10:10:49.435Z",
+      "updatedAt": "2026-12-04T10:10:49.435Z"
+    },
+    {
       "id": "mx57ygdrfa0wqo",
       "title": "День открытых дверей",
       "date": "2026-11-28",
