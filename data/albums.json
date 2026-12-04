@@ -89,11 +89,34 @@
       "date": "2026-09-21",
       "tag": "Наука",
       "description": "",
-      "coverUrl": "",
-      "photos": [],
+      "coverUrl": "/media/albums/mx6aibczqfngfn/cover.jpg",
+      "coverSettings": {
+        "ratio": "4/3",
+        "height": 290,
+        "zoom": 100,
+        "positionX": 46,
+        "positionY": 50,
+        "titleSize": 16
+      },
+      "photos": [
+        "/media/albums/mx6aibczqfngfn/1796376100697_0.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376103014_1.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376105124_2.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376107264_3.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376109048_4.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376111157_5.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376112829_6.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376114543_7.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376117515_8.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376120306_9.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376123093_10.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376126178_11.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376129096_12.jpg",
+        "/media/albums/mx6aibczqfngfn/1796376132163_13.jpg"
+      ],
       "videos": [],
       "createdAt": "2026-12-02T15:37:54.948Z",
-      "updatedAt": "2026-12-02T15:37:54.948Z"
+      "updatedAt": "2026-12-04T09:22:13.841Z"
     }
   ]
 }
