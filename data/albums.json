@@ -1,6 +1,26 @@
 {
   "albums": [
     {
+      "id": "mx9cj9abvvbczj",
+      "title": "123",
+      "date": "",
+      "tag": "Событие",
+      "description": "",
+      "coverUrl": "",
+      "coverSettings": {
+        "ratio": "4/3",
+        "height": 260,
+        "zoom": 100,
+        "positionX": 50,
+        "positionY": 50,
+        "titleSize": 16
+      },
+      "photos": [],
+      "videos": [],
+      "createdAt": "2026-12-04T18:57:56.675Z",
+      "updatedAt": "2026-12-04T18:57:56.675Z"
+    },
+    {
       "id": "mx57ygdrfa0wqo",
       "title": "День открытых дверей",
       "date": "2026-11-28",
