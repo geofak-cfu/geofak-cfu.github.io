@@ -1160,24 +1160,15 @@
     async function saveAlbumsIndex(albums, message) {
       const payload = JSON.stringify({ albums }, null, 2);
       const content = utf8ToBase64(payload);
-      // GitHub 409 = SHA устарел. Берём свежий SHA и пробуем до 3 раз.
-      let lastErr = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const file = await ghGetFile(DATA_PATH);
-          const sha = file ? file.sha : null;
-          const result = await ghPutFile(DATA_PATH, content, message, sha);
-          albumsFileSha = result.content?.sha || sha;
-          albumsCache = albums;
-          return;
-        } catch (err) {
-          lastErr = err;
-          const msg = String(err && err.message || err);
-          if (!msg.includes("409") && !msg.toLowerCase().includes("does not match")) throw err;
-          await new Promise(r => setTimeout(r, 350 * (attempt + 1)));
-        }
-      }
-      throw lastErr || new Error("Не удалось сохранить albums.json");
+      // актуальный sha
+      try {
+        const file = await ghGetFile(DATA_PATH);
+        albumsFileSha = file ? file.sha : null;
+      } catch (_) { albumsFileSha = null; }
+
+      const result = await ghPutFile(DATA_PATH, content, message, albumsFileSha);
+      albumsFileSha = result.content?.sha || albumsFileSha;
+      albumsCache = albums;
     }
 
     function renderAlbumsGrid() {
@@ -1256,19 +1247,9 @@
     }
 
     async function deleteAlbum(albumId) {
-      // Берём актуальный список с GitHub, чтобы не затереть чужие правки
-      let albums = albumsCache.slice();
-      try {
-        const file = await ghGetFile(DATA_PATH);
-        if (file && file.content) {
-          const json = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g, "")))));
-          if (Array.isArray(json.albums)) albums = json.albums;
-          albumsFileSha = file.sha;
-        }
-      } catch (_) {}
-      albums = albums.filter(a => a.id !== albumId);
+      const albums = albumsCache.filter(a => a.id !== albumId);
       await saveAlbumsIndex(albums, `Delete album ${albumId}`);
-      // медиа-файлы в media/albums можно оставить — на список альбомов не влияют
+      // файлы медиа можно оставить (не критично) или удалить по одному — для простоты оставляем
     }
 
     // ---------- Просмотр ----------
@@ -1856,7 +1837,7 @@
       { id: 40, name: "Лукьяненко Екатерина Алексеевна", position: "Доцент кафедры туризма", interests: "Туризм, гостиничный сервис", dept: "tourism", photo: "lukyanenko.jpg" },
       { id: 43, name: "Заславский Григорий Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "zaslavskyi.jpg" },
       { id: 44, name: "Коваленко Иван Михайлович", position: "Старший преподаватель кафедры туризма", interests: "Туристская деятельность", dept: "tourism", photo: "kovalenko.jpg" },
-      { id: 45, name: "Лобас Ксения Вадимовна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "lobas.jpg" },
+      { id: 45, name: "Лобас Ксения Вадимовна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: null },
       { id: 47, name: "Сазонова Галина Васильевна", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "sazonova.jpg" },
       { id: 48, name: "Трофимов Антон Александрович", position: "Старший преподаватель кафедры туризма", interests: "Туризм", dept: "tourism", photo: "trofimov.jpg" },
       { id: 16, name: "Нехайчук Дмитрий Валерьевич", position: "Профессор кафедры менеджмента предпринимательской деятельности", interests: "Гостиничное дело, сервис", dept: "hospitality", photo: "nekhaychuk.jpg" },
