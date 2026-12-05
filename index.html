@@ -302,6 +302,95 @@
       .album-editor-actions { flex-direction: column; }
       .album-editor-actions button { width: 100%; }
     }
+
+    /* ===== Геобиблиотека ===== */
+    .library-toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      margin-bottom: 20px;
+    }
+    .library-search {
+      flex: 1 1 280px; min-width: 0;
+      display: flex; gap: 8px;
+    }
+    .library-search input {
+      flex: 1; min-width: 0; height: 44px; padding: 0 14px;
+      border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+      font-family: inherit; font-size: 14px; background: var(--card); color: var(--ink);
+    }
+    .library-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .library-filter-select, .library-sort-select {
+      height: 40px; padding: 0 12px; border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm); background: var(--card); font-family: inherit;
+      font-size: 13px; font-weight: 600; color: var(--ink);
+    }
+    .library-stats {
+      font-size: 13px; color: var(--ink-muted); margin-bottom: 16px;
+    }
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+    .lib-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column;
+      gap: 10px; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .lib-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: var(--accent); }
+    .lib-card-type {
+      display: inline-flex; align-self: flex-start;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 9px; border-radius: 4px; background: var(--accent-soft); color: var(--accent);
+    }
+    .lib-card h3 { font-size: 16px; font-weight: 800; line-height: 1.3; }
+    .lib-card-meta { font-size: 13px; color: var(--ink-muted); line-height: 1.45; }
+    .lib-card-desc { font-size: 14px; color: var(--ink-muted); line-height: 1.5; flex: 1; }
+    .lib-card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lib-tag {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px;
+      background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+    }
+    .lib-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .lib-card-actions .btn { padding: 8px 12px; font-size: 12px; }
+
+    .gost-panel {
+      background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 28px; margin-bottom: 40px;
+    }
+    .gost-panel h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .gost-panel > p { color: var(--ink-muted); font-size: 14px; margin-bottom: 18px; max-width: 720px; }
+    .gost-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px;
+    }
+    .gost-grid .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .gost-grid .form-group.full { grid-column: 1 / -1; }
+    .gost-grid label { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .gost-grid input, .gost-grid select, .gost-grid textarea {
+      border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+      padding: 10px 12px; font-family: inherit; font-size: 14px; background: var(--bg); color: var(--ink);
+    }
+    .gost-grid textarea { min-height: 70px; resize: vertical; }
+    .gost-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .gost-result {
+      margin-top: 18px; padding: 16px 18px; background: var(--bg); border: 1px solid var(--line);
+      border-radius: var(--radius-sm); font-size: 14px; line-height: 1.55; white-space: pre-wrap;
+    }
+    .gost-result.empty { color: var(--ink-muted); }
+    .resources-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px;
+    }
+    .resource-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .resource-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .resource-card p { font-size: 13px; color: var(--ink-muted); line-height: 1.45; margin-bottom: 12px; }
+    @media (max-width: 700px) {
+      .gost-grid { grid-template-columns: 1fr; }
+      .gost-grid .form-group.full { grid-column: 1; }
+    }
+
     .life-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .life-card { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 260px; background: var(--card); border: 1px solid var(--line-strong); box-shadow: var(--shadow); transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; cursor: pointer; }
     .life-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--accent); }
@@ -565,6 +654,7 @@
             <span class="nav-drop-hint">Разделы</span>
             <a href="#about" role="menuitem">О Геофаке</a>
             <a href="#teachers" role="menuitem">Преподаватели</a>
+            <a href="#library" role="menuitem">Геобиблиотека</a>
             <a href="#contacts" role="menuitem">Контакты</a>
           </div>
         </div>
@@ -601,6 +691,7 @@
       <div class="mobile-menu-group-title">О факультете</div>
       <a href="#about" class="mobile-link">О Геофаке</a>
       <a href="#teachers" class="mobile-link">Преподаватели</a>
+      <a href="#library" class="mobile-link">Геобиблиотека</a>
       <a href="#contacts" class="mobile-link">Контакты</a>
     </div>
     <div class="mobile-menu-group">
@@ -735,6 +826,123 @@
       <div class="teachers-grid" id="teachersGrid"></div>
     </div>
   </section>
+
+  <section id="library">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Наука и учёба</span>
+        <h2>Геобиблиотека</h2>
+        <p>Пространство научных знаний и полезных материалов. Книги, статьи, журналы, исследования и другие источники, которые помогут в учёбе, научной работе и изучении окружающего мира.</p>
+      </div>
+
+      <div class="library-toolbar">
+        <div class="library-search">
+          <input type="search" id="libSearchInput" placeholder="Поиск по названию, автору, ключевым словам…" autocomplete="off">
+          <button type="button" class="btn btn-primary btn-sm" id="libSearchBtn">Найти</button>
+        </div>
+        <select class="library-sort-select" id="libSortSelect" aria-label="Сортировка">
+          <option value="title">По алфавиту</option>
+          <option value="year-desc">Сначала новые</option>
+          <option value="year-asc">Сначала старые</option>
+          <option value="added">По дате добавления</option>
+        </select>
+      </div>
+      <div class="library-filters">
+        <select class="library-filter-select" id="libTypeFilter" aria-label="Тип источника">
+          <option value="all">Все типы</option>
+        </select>
+        <select class="library-filter-select" id="libTopicFilter" aria-label="Тематика">
+          <option value="all">Все направления</option>
+        </select>
+      </div>
+      <div class="library-stats" id="libStats">Загрузка каталога…</div>
+      <div class="library-grid" id="libGrid"></div>
+
+      <div class="gost-panel" id="gostPanel">
+        <h3>Оформление источников по ГОСТ</h3>
+        <p>Введите название книги, статьи, журнала или другого источника, чтобы получить готовое библиографическое описание для списка литературы (ГОСТ Р 7.0.100–2018). Можно найти запись через Crossref или заполнить поля вручную.</p>
+
+        <div class="library-search" style="margin-bottom:16px;">
+          <input type="search" id="gostQuery" placeholder="Название публикации для поиска в Crossref…">
+          <button type="button" class="btn btn-primary btn-sm" id="gostSearchBtn">Найти метаданные</button>
+        </div>
+        <p id="gostSearchStatus" style="font-size:13px;color:var(--ink-muted);margin-bottom:14px;"></p>
+
+        <div class="gost-grid">
+          <div class="form-group">
+            <label for="gostType">Тип источника</label>
+            <select id="gostType">
+              <option value="book">Книга / учебник</option>
+              <option value="article">Статья из журнала</option>
+              <option value="collection">Статья из сборника</option>
+              <option value="ebook">Электронный ресурс</option>
+              <option value="thesis">Диссертация / автореферат</option>
+              <option value="web">Официальный сайт / база данных</option>
+              <option value="map">Картографический материал</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gostYear">Год</label>
+            <input type="text" id="gostYear" placeholder="2020">
+          </div>
+          <div class="form-group full">
+            <label for="gostAuthors">Автор(ы)</label>
+            <input type="text" id="gostAuthors" placeholder="Иванов И. И., Петров П. П.">
+          </div>
+          <div class="form-group full">
+            <label for="gostTitle">Название</label>
+            <input type="text" id="gostTitle" placeholder="Полное название работы">
+          </div>
+          <div class="form-group">
+            <label for="gostCity">Место издания</label>
+            <input type="text" id="gostCity" placeholder="Москва">
+          </div>
+          <div class="form-group">
+            <label for="gostPublisher">Издательство</label>
+            <input type="text" id="gostPublisher" placeholder="Наука">
+          </div>
+          <div class="form-group">
+            <label for="gostPages">Страницы / объём</label>
+            <input type="text" id="gostPages" placeholder="256 с. или С. 12–28">
+          </div>
+          <div class="form-group">
+            <label for="gostJournal">Журнал / сборник</label>
+            <input type="text" id="gostJournal" placeholder="Название журнала">
+          </div>
+          <div class="form-group">
+            <label for="gostVolume">Том, номер</label>
+            <input type="text" id="gostVolume" placeholder="Т. 12, № 3">
+          </div>
+          <div class="form-group">
+            <label for="gostDoi">DOI</label>
+            <input type="text" id="gostDoi" placeholder="10.xxxx/…">
+          </div>
+          <div class="form-group full">
+            <label for="gostUrl">URL</label>
+            <input type="url" id="gostUrl" placeholder="https://…">
+          </div>
+          <div class="form-group">
+            <label for="gostAccessDate">Дата обращения</label>
+            <input type="date" id="gostAccessDate">
+          </div>
+        </div>
+        <div class="gost-actions">
+          <button type="button" class="btn btn-primary" id="gostBuildBtn">Сформировать описание</button>
+          <button type="button" class="btn btn-outline" id="gostCopyBtn">Скопировать</button>
+          <button type="button" class="btn btn-outline" id="gostClearBtn">Очистить</button>
+        </div>
+        <div class="gost-result empty" id="gostResult">Здесь появится библиографическое описание для списка литературы.</div>
+      </div>
+
+      <div class="section-header" style="margin-top:12px;">
+        <span class="section-kicker">Внешние платформы</span>
+        <h2 style="font-size:28px;">Научные ресурсы</h2>
+        <p>Площадки для поиска литературы и научной информации. Условия доступа зависят от ресурса.</p>
+      </div>
+      <div class="resources-grid" id="libResourcesGrid"></div>
+    </div>
+  </section>
+
   <section class="contacts" id="contacts">
     <div class="container">
       <h2>Контакты</h2><p class="section-desc">Деканат факультета и приёмная комиссия</p>
@@ -1672,6 +1880,482 @@
   <script>
     // Мобильное меню
     
+
+    // ===================== ГЕОБИБЛИОТЕКА =====================
+    (function () {
+      const TYPE_LABELS = {
+        textbook: "Учебник / пособие",
+        monograph: "Монография / книга",
+        article: "Научная статья",
+        journal: "Журнал / периодика",
+        elib: "Электронная библиотека",
+        site: "Научный / образовательный сайт",
+        atlas: "Атлас / карты",
+        method: "Методические материалы",
+        thesis: "Диссертация / автореферат",
+        stats: "Статистика / офиц. данные"
+      };
+
+      // Стартовый каталог: реальные открытые ресурсы и известные издания.
+      // Неполные библиографические поля намеренно не выдумываются.
+      const LIBRARY_SEED = [
+        {
+          id: "elibrary",
+          title: "eLIBRARY.RU — научная электронная библиотека",
+          authors: "",
+          year: null,
+          type: "elib",
+          topics: ["Экология и природопользование", "Физическая география", "Социально-экономическая география"],
+          description: "Крупнейшая российская научная электронная библиотека: журналы, статьи, книги. Часть материалов доступна бесплатно, часть — по подписке организации.",
+          publisher: "НЭБ eLIBRARY",
+          url: "https://www.elibrary.ru/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "cyberleninka",
+          title: "КиберЛенинка",
+          authors: "",
+          year: null,
+          type: "elib",
+          topics: ["Экология и природопользование", "Туризм и рекреационная география", "Региональная география"],
+          description: "Открытая научная библиотека статей по многим дисциплинам, включая науки о Земле и смежные области.",
+          publisher: "КиберЛенинка",
+          url: "https://cyberleninka.ru/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "rsl",
+          title: "Российская государственная библиотека (РГБ)",
+          authors: "",
+          year: null,
+          type: "elib",
+          topics: ["Физическая география", "Региональная география", "Картография и геоинформатика"],
+          description: "Каталоги и электронные ресурсы РГБ. Доступ к части фондов — через читальные залы и сервисы библиотеки.",
+          publisher: "РГБ",
+          url: "https://www.rsl.ru/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "nlr",
+          title: "Национальная электронная библиотека (НЭБ)",
+          authors: "",
+          year: null,
+          type: "elib",
+          topics: ["Региональная география", "Физическая география", "Геология"],
+          description: "Государственная информационная система с оцифрованными книгами, журналами и другими документами.",
+          publisher: "НЭБ",
+          url: "https://rusneb.ru/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "scholar",
+          title: "Google Scholar",
+          authors: "",
+          year: null,
+          type: "site",
+          topics: ["Картография и геоинформатика", "Экология и природопользование", "Климатология и метеорология"],
+          description: "Поиск научных публикаций по широкому кругу дисциплин. Полнотекстовый доступ зависит от издателя и подписок.",
+          publisher: "Google",
+          url: "https://scholar.google.com/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "openalex",
+          title: "OpenAlex",
+          authors: "",
+          year: null,
+          type: "site",
+          topics: ["Экология и природопользование", "Климатология и метеорология", "Геодезия и дистанционное зондирование Земли"],
+          description: "Открытый каталог научных работ с метаданными, удобен для поиска статей и связей между публикациями.",
+          publisher: "OurResearch",
+          url: "https://openalex.org/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "doaj",
+          title: "DOAJ — Directory of Open Access Journals",
+          authors: "",
+          year: null,
+          type: "journal",
+          topics: ["Экология и природопользование", "Физическая география"],
+          description: "Каталог рецензируемых журналов открытого доступа.",
+          publisher: "DOAJ",
+          url: "https://doaj.org/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "crossref",
+          title: "Crossref",
+          authors: "",
+          year: null,
+          type: "site",
+          topics: ["Картография и геоинформатика", "Экология и природопользование"],
+          description: "Инфраструктура DOI и библиографических метаданных. Полезна для проверки выходных данных статьи.",
+          publisher: "Crossref",
+          url: "https://www.crossref.org/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "rosstat",
+          title: "Федеральная служба государственной статистики (Росстат)",
+          authors: "",
+          year: null,
+          type: "stats",
+          topics: ["Социально-экономическая география", "Региональная география", "Туризм и рекреационная география"],
+          description: "Официальная статистика Российской Федерации: население, экономика, регионы и отраслевые показатели.",
+          publisher: "Росстат",
+          url: "https://rosstat.gov.ru/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "cbr-map",
+          title: "Публичная кадастровая карта",
+          authors: "",
+          year: null,
+          type: "atlas",
+          topics: ["Картография и геоинформатика", "Региональная география", "Геодезия и дистанционное зондирование Земли"],
+          description: "Официальный картографический сервис Росреестра с кадастровыми сведениями.",
+          publisher: "Росреестр",
+          url: "https://pkk.rosreestr.ru/",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "gmtr",
+          title: "Геоморфология — журнал",
+          authors: "",
+          year: null,
+          type: "journal",
+          topics: ["Геоморфология", "Физическая география", "Геология"],
+          description: "Научный журнал по геоморфологии. Актуальные выпуски и условия доступа уточняйте на сайте издателя / в eLIBRARY.",
+          publisher: "Издательство (см. карточку журнала в eLIBRARY)",
+          url: "https://www.elibrary.ru/title_about.asp?id=7773",
+          download: "",
+          addedAt: "2026-01-01"
+        },
+        {
+          id: "vestnik-msu-geo",
+          title: "Вестник Московского университета. Серия 5. География",
+          authors: "",
+          year: null,
+          type: "journal",
+          topics: ["Физическая география", "Социально-экономическая география", "Региональная география"],
+          description: "Научный журнал МГУ по географическим наукам. Полнотекстовый доступ зависит от выпуска и платформы размещения.",
+          publisher: "Издательство Московского университета",
+          url: "https://vestnik5.geogr.msu.ru/",
+          download: "",
+          addedAt: "2026-01-01"
+        }
+      ];
+
+      const RESOURCES = [
+        { title: "eLIBRARY.RU", desc: "Российская научная электронная библиотека журналов и публикаций.", url: "https://www.elibrary.ru/" },
+        { title: "КиберЛенинка", desc: "Открытые научные статьи по широкому кругу дисциплин.", url: "https://cyberleninka.ru/" },
+        { title: "Google Scholar", desc: "Поиск научных работ и цитирований.", url: "https://scholar.google.com/" },
+        { title: "РГБ", desc: "Российская государственная библиотека — каталоги и сервисы.", url: "https://www.rsl.ru/" },
+        { title: "НЭБ", desc: "Национальная электронная библиотека.", url: "https://rusneb.ru/" },
+        { title: "OpenAlex", desc: "Открытый каталог научных публикаций и метаданных.", url: "https://openalex.org/" },
+        { title: "Crossref", desc: "Реестр DOI и библиографических данных.", url: "https://www.crossref.org/" },
+        { title: "DOAJ", desc: "Каталог журналов открытого доступа.", url: "https://doaj.org/" },
+        { title: "WorldCat", desc: "Каталог библиотечных фондов по всему миру.", url: "https://search.worldcat.org/" },
+        { title: "Internet Archive", desc: "Цифровой архив книг и документов (условия доступа различаются).", url: "https://archive.org/" }
+      ];
+
+      let items = LIBRARY_SEED.slice();
+
+      const grid = document.getElementById("libGrid");
+      const stats = document.getElementById("libStats");
+      const searchInput = document.getElementById("libSearchInput");
+      const typeFilter = document.getElementById("libTypeFilter");
+      const topicFilter = document.getElementById("libTopicFilter");
+      const sortSelect = document.getElementById("libSortSelect");
+      if (!grid) return;
+
+      function uniqueTopics() {
+        const set = new Set();
+        items.forEach(it => (it.topics || []).forEach(t => set.add(t)));
+        return Array.from(set).sort((a, b) => a.localeCompare(b, "ru"));
+      }
+
+      function fillFilters() {
+        const types = Array.from(new Set(items.map(i => i.type)));
+        typeFilter.innerHTML = `<option value="all">Все типы</option>` + types.map(t =>
+          `<option value="${t}">${TYPE_LABELS[t] || t}</option>`).join("");
+        topicFilter.innerHTML = `<option value="all">Все направления</option>` + uniqueTopics().map(t =>
+          `<option value="${t.replace(/"/g, "&quot;")}">${t}</option>`).join("");
+      }
+
+      function filtered() {
+        const q = (searchInput.value || "").trim().toLowerCase();
+        const type = typeFilter.value;
+        const topic = topicFilter.value;
+        let list = items.filter(it => {
+          if (type !== "all" && it.type !== type) return false;
+          if (topic !== "all" && !(it.topics || []).includes(topic)) return false;
+          if (!q) return true;
+          const blob = [it.title, it.authors, it.description, it.publisher, ...(it.topics || [])].join(" ").toLowerCase();
+          return blob.includes(q);
+        });
+        const sort = sortSelect.value;
+        list = list.slice().sort((a, b) => {
+          if (sort === "year-desc") return (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title, "ru");
+          if (sort === "year-asc") return (a.year || 9999) - (b.year || 9999) || a.title.localeCompare(b.title, "ru");
+          if (sort === "added") return String(b.addedAt || "").localeCompare(String(a.addedAt || ""));
+          return a.title.localeCompare(b.title, "ru");
+        });
+        return list;
+      }
+
+      function render() {
+        const list = filtered();
+        stats.textContent = `Найдено: ${list.length} из ${items.length}`;
+        if (!list.length) {
+          grid.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-muted);">Ничего не найдено. Измените запрос или фильтры.</p>`;
+          return;
+        }
+        grid.innerHTML = list.map(it => {
+          const year = it.year ? `<div class="lib-card-meta">Год: ${it.year}</div>` : "";
+          const authors = it.authors ? `<div class="lib-card-meta">${it.authors}</div>` : "";
+          const pub = it.publisher ? `<div class="lib-card-meta">${it.publisher}</div>` : "";
+          const tags = (it.topics || []).map(t => `<span class="lib-tag">${t}</span>`).join("");
+          const open = it.url ? `<a class="btn btn-primary btn-sm" href="${it.url}" target="_blank" rel="noopener">Открыть источник</a>` : "";
+          const dl = it.download ? `<a class="btn btn-outline btn-sm" href="${it.download}" target="_blank" rel="noopener">Скачать</a>` : "";
+          const citeBtn = `<button type="button" class="btn btn-outline btn-sm" data-cite-id="${it.id}">В ГОСТ</button>`;
+          return `<article class="lib-card">
+            <span class="lib-card-type">${TYPE_LABELS[it.type] || it.type}</span>
+            <h3>${it.title}</h3>
+            ${authors}${year}${pub}
+            <p class="lib-card-desc">${it.description || ""}</p>
+            <div class="lib-card-tags">${tags}</div>
+            <div class="lib-card-actions">${open}${dl}${citeBtn}</div>
+          </article>`;
+        }).join("");
+
+        grid.querySelectorAll("[data-cite-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const it = items.find(x => x.id === btn.getAttribute("data-cite-id"));
+            if (!it) return;
+            document.getElementById("gostTitle").value = it.title || "";
+            document.getElementById("gostAuthors").value = it.authors || "";
+            document.getElementById("gostYear").value = it.year || "";
+            document.getElementById("gostPublisher").value = it.publisher || "";
+            document.getElementById("gostUrl").value = it.url || "";
+            document.getElementById("gostType").value =
+              it.type === "article" ? "article" :
+              it.type === "thesis" ? "thesis" :
+              it.type === "atlas" ? "map" :
+              (it.type === "elib" || it.type === "site" || it.type === "stats") ? "web" : "book";
+            document.getElementById("gostPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+            buildGost();
+          });
+        });
+      }
+
+      function renderResources() {
+        const box = document.getElementById("libResourcesGrid");
+        if (!box) return;
+        box.innerHTML = RESOURCES.map(r => `
+          <div class="resource-card">
+            <h4>${r.title}</h4>
+            <p>${r.desc}</p>
+            <a class="btn btn-outline btn-sm" href="${r.url}" target="_blank" rel="noopener">Перейти</a>
+          </div>`).join("");
+      }
+
+      // ---- ГОСТ ----
+      function fmtAccessDate(iso) {
+        if (!iso) return "";
+        const [y, m, d] = iso.split("-");
+        if (!y || !m || !d) return iso;
+        return `${d}.${m}.${y}`;
+      }
+
+      function buildGost() {
+        const type = document.getElementById("gostType").value;
+        const authors = document.getElementById("gostAuthors").value.trim();
+        const title = document.getElementById("gostTitle").value.trim();
+        const year = document.getElementById("gostYear").value.trim();
+        const city = document.getElementById("gostCity").value.trim();
+        const publisher = document.getElementById("gostPublisher").value.trim();
+        const pages = document.getElementById("gostPages").value.trim();
+        const journal = document.getElementById("gostJournal").value.trim();
+        const volume = document.getElementById("gostVolume").value.trim();
+        const doi = document.getElementById("gostDoi").value.trim();
+        const url = document.getElementById("gostUrl").value.trim();
+        const access = fmtAccessDate(document.getElementById("gostAccessDate").value);
+
+        const out = document.getElementById("gostResult");
+        if (!title) {
+          out.className = "gost-result empty";
+          out.textContent = "Укажите хотя бы название источника.";
+          return;
+        }
+
+        let s = "";
+        if (authors) s += authors;
+        if (authors && title) s += " ";
+        if (type === "article" || type === "collection") {
+          s += `${title}`;
+          if (authors) s = `${authors} ${title}`;
+          if (journal) s += ` // ${journal}`;
+          const tail = [];
+          if (year) tail.push(year);
+          if (volume) tail.push(volume);
+          if (pages) tail.push(pages.startsWith("С") || pages.startsWith("C") ? pages : `С. ${pages}`);
+          if (tail.length) s += `. — ${tail.join(". — ")}`;
+          s += ".";
+        } else if (type === "web" || type === "ebook") {
+          if (authors) s = `${authors} ${title}`;
+          else s = title;
+          s += ".";
+          if (url) s += ` — URL: ${url}`;
+          if (access) s += ` (дата обращения: ${access})`;
+          s += ".";
+        } else if (type === "map") {
+          s = title;
+          if (city || publisher || year) {
+            s += " — ";
+            const bits = [];
+            if (city && publisher) bits.push(`${city} : ${publisher}`);
+            else if (city) bits.push(city);
+            else if (publisher) bits.push(publisher);
+            if (year) bits.push(year);
+            s += bits.join(", ");
+          }
+          s += ".";
+          if (url) s += ` — URL: ${url}${access ? ` (дата обращения: ${access})` : ""}.`;
+        } else {
+          // book / thesis
+          if (authors) s = `${authors} ${title}`;
+          else s = title;
+          const mid = [];
+          if (city && publisher) mid.push(`${city} : ${publisher}`);
+          else if (city) mid.push(city);
+          else if (publisher) mid.push(publisher);
+          if (year) mid.push(year);
+          if (mid.length) s += `. — ${mid.join(", ")}`;
+          if (pages) s += `. — ${/с\.?$/i.test(pages) ? pages : pages + " с."}`;
+          s += ".";
+          if (url) s += ` — URL: ${url}${access ? ` (дата обращения: ${access})` : ""}.`;
+        }
+        if (doi) s += ` — DOI: ${doi}.`;
+
+        out.className = "gost-result";
+        out.textContent = s.replace(/\s+\./g, ".").replace(/\s{2,}/g, " ").trim();
+      }
+
+      async function searchCrossref() {
+        const q = (document.getElementById("gostQuery").value || "").trim();
+        const status = document.getElementById("gostSearchStatus");
+        if (!q) {
+          status.textContent = "Введите название для поиска.";
+          return;
+        }
+        status.textContent = "Ищем в Crossref…";
+        try {
+          const url = "https://api.crossref.org/works?rows=5&query.title=" + encodeURIComponent(q);
+          const res = await fetch(url, { headers: { Accept: "application/json" } });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const items = data.message && data.message.items ? data.message.items : [];
+          if (!items.length) {
+            status.textContent = "Ничего не найдено. Заполните поля вручную.";
+            return;
+          }
+          // Берём первый результат; пользователь может править поля
+          const w = items[0];
+          const authors = (w.author || []).map(a => {
+            const family = a.family || "";
+            const given = a.given || "";
+            const initials = given.split(/\s+/).filter(Boolean).map(p => p[0] + ".").join(" ");
+            return [family, initials].filter(Boolean).join(" ");
+          }).join(", ");
+          const title = (w.title && w.title[0]) || q;
+          const year = (w.issued && w.issued["date-parts"] && w.issued["date-parts"][0] && w.issued["date-parts"][0][0]) || "";
+          const journal = (w["container-title"] && w["container-title"][0]) || "";
+          const volume = [w.volume ? `Т. ${w.volume}` : "", w.issue ? `№ ${w.issue}` : ""].filter(Boolean).join(", ");
+          const pages = w.page || "";
+          const doi = w.DOI || "";
+          const link = doi ? `https://doi.org/${doi}` : ((w.URL) || "");
+
+          document.getElementById("gostAuthors").value = authors;
+          document.getElementById("gostTitle").value = title;
+          document.getElementById("gostYear").value = year;
+          document.getElementById("gostJournal").value = journal;
+          document.getElementById("gostVolume").value = volume;
+          document.getElementById("gostPages").value = pages;
+          document.getElementById("gostDoi").value = doi;
+          document.getElementById("gostUrl").value = link;
+          document.getElementById("gostType").value = journal ? "article" : "book";
+          document.getElementById("gostPublisher").value = (w.publisher || "");
+          status.textContent = `Найдено записей: ${items.length}. Подставлен первый результат — проверьте поля и при необходимости исправьте.`;
+          buildGost();
+        } catch (err) {
+          status.textContent = "Не удалось выполнить поиск (сеть или API). Заполните описание вручную.";
+        }
+      }
+
+      // load optional data/library.json to extend catalog
+      async function loadExternalCatalog() {
+        try {
+          const res = await fetch(`${location.origin}/data/library.json?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.items) && data.items.length) {
+            const map = new Map(items.map(i => [i.id, i]));
+            data.items.forEach(it => { if (it && it.id) map.set(it.id, it); });
+            items = Array.from(map.values());
+          }
+        } catch (_) {}
+      }
+
+      document.getElementById("libSearchBtn")?.addEventListener("click", render);
+      searchInput?.addEventListener("input", render);
+      typeFilter?.addEventListener("change", render);
+      topicFilter?.addEventListener("change", render);
+      sortSelect?.addEventListener("change", render);
+      document.getElementById("gostBuildBtn")?.addEventListener("click", buildGost);
+      document.getElementById("gostSearchBtn")?.addEventListener("click", searchCrossref);
+      document.getElementById("gostCopyBtn")?.addEventListener("click", async () => {
+        const t = document.getElementById("gostResult")?.textContent || "";
+        if (!t || document.getElementById("gostResult").classList.contains("empty")) return;
+        try {
+          await navigator.clipboard.writeText(t);
+          document.getElementById("gostSearchStatus").textContent = "Описание скопировано.";
+        } catch (_) {
+          document.getElementById("gostSearchStatus").textContent = "Не удалось скопировать автоматически — выделите текст вручную.";
+        }
+      });
+      document.getElementById("gostClearBtn")?.addEventListener("click", () => {
+        ["gostQuery","gostAuthors","gostTitle","gostYear","gostCity","gostPublisher","gostPages","gostJournal","gostVolume","gostDoi","gostUrl","gostAccessDate"].forEach(id => {
+          const el = document.getElementById(id); if (el) el.value = "";
+        });
+        document.getElementById("gostResult").className = "gost-result empty";
+        document.getElementById("gostResult").textContent = "Здесь появится библиографическое описание для списка литературы.";
+        document.getElementById("gostSearchStatus").textContent = "";
+      });
+      // live rebuild on field edit
+      ["gostType","gostAuthors","gostTitle","gostYear","gostCity","gostPublisher","gostPages","gostJournal","gostVolume","gostDoi","gostUrl","gostAccessDate"].forEach(id => {
+        document.getElementById(id)?.addEventListener("input", buildGost);
+        document.getElementById(id)?.addEventListener("change", buildGost);
+      });
+
+      renderResources();
+      loadExternalCatalog().finally(() => {
+        fillFilters();
+        render();
+      });
+    })();
+
     // Выпадающие пункты меню в шапке
     (function () {
       const items = document.querySelectorAll('[data-nav-item]');
