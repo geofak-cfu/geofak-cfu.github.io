@@ -1812,7 +1812,7 @@
     </div>
   </div>
 
-  <script type="module">
+  <script>
 
     // ===================== ХРАНЕНИЕ АЛЬБОМОВ НА GITHUB =====================
     // ВАЖНО: токен НЕЛЬЗЯ хранить в index.html публичного репозитория —
@@ -1841,6 +1841,14 @@
     const REPO = getRepoInfo();
     let githubToken = sessionStorage.getItem("geofak_gh_token") || "";
     let isEditor = sessionStorage.getItem("geofak_editor") === "1" && !!githubToken;
+    // доступно другим скриптам на странице
+    window.geofakIsEditor = () => !!isEditor;
+    window.geofakGithubToken = () => githubToken;
+    window.geofakRepo = () => REPO;
+    window.geofakGhGetFile = (...a) => ghGetFile(...a);
+    window.geofakGhPutFile = (...a) => ghPutFile(...a);
+    window.geofakUtf8ToBase64 = (s) => utf8ToBase64(s);
+
     let albumsCache = [];
     let activeAlbum = null;
     let editingExistingMedia = [];
@@ -1917,6 +1925,7 @@
 
       githubToken = token;
       isEditor = true;
+      window.geofakIsEditor = () => true;
       sessionStorage.setItem("geofak_editor", "1");
       sessionStorage.setItem("geofak_gh_token", token);
       loginOverlay?.classList.remove("open");
@@ -1928,6 +1937,7 @@
 
     document.getElementById("editorLogoutBtn")?.addEventListener("click", () => {
       isEditor = false;
+      window.geofakIsEditor = () => false;
       githubToken = "";
       sessionStorage.removeItem("geofak_editor");
       sessionStorage.removeItem("geofak_gh_token");
@@ -2809,7 +2819,6 @@
 
     // старт
     fetchAlbums();
-  </script>
   </script>
 
   <script>
@@ -3822,6 +3831,37 @@
       if (!grid || !list) return;
 
       const EVENTS_PATH = "data/events.json";
+      function _isEd() {
+        if (typeof isEditor !== "undefined") return !!isEditor;
+        if (typeof window.geofakIsEditor === "function") return !!window.geofakIsEditor();
+        return sessionStorage.getItem("geofak_editor") === "1";
+      }
+      function _token() {
+        if (typeof githubToken !== "undefined" && githubToken) return githubToken;
+        if (typeof window.geofakGithubToken === "function") return window.geofakGithubToken() || "";
+        return sessionStorage.getItem("geofak_gh_token") || "";
+      }
+      function _repo() {
+        if (typeof REPO !== "undefined") return REPO;
+        if (typeof window.geofakRepo === "function") return window.geofakRepo();
+        return { owner: "geofak-cfu", repo: "geofak-cfu.github.io", branch: "main" };
+      }
+      async function _ghGet(path) {
+        if (typeof ghGetFile === "function") return ghGetFile(path);
+        if (typeof window.geofakGhGetFile === "function") return window.geofakGhGetFile(path);
+        throw new Error("ghGetFile недоступен");
+      }
+      async function _ghPut(path, content, message, sha) {
+        if (typeof ghPutFile === "function") return ghPutFile(path, content, message, sha);
+        if (typeof window.geofakGhPutFile === "function") return window.geofakGhPutFile(path, content, message, sha);
+        throw new Error("ghPutFile недоступен");
+      }
+      function _b64(s) {
+        if (typeof utf8ToBase64 === "function") return utf8ToBase64(s);
+        if (typeof window.geofakUtf8ToBase64 === "function") return window.geofakUtf8ToBase64(s);
+        return btoa(unescape(encodeURIComponent(s)));
+      }
+
       const EVENTS_DEFAULTS = [
         { id: "ev1", date: "2026-12-11", title: "День гор", time: "10:00", text: "Тематический день факультета." },
         { id: "ev2", date: "2026-12-16", title: "День покорителя вершин", time: "12:00", text: "Для любителей горного туризма." },
@@ -3852,14 +3892,14 @@
         } catch (_) {}
         if (!data) {
           try {
-            const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/events.json?t=${bust}`;
+            const raw = `https://raw.githubusercontent.com/${_repo().owner}/${_repo().repo}/${_repo().branch}/data/events.json?t=${bust}`;
             const res2 = await fetch(raw, { cache: "no-store" });
             if (res2.ok) data = await res2.json();
           } catch (_) {}
         }
-        if (isEditor && githubToken) {
+        if (_isEd() && _token()) {
           try {
-            const file = await ghGetFile(EVENTS_PATH);
+            const file = await _ghGet(EVENTS_PATH);
             if (file) eventsFileSha = file.sha;
           } catch (_) {}
         }
@@ -3871,17 +3911,17 @@
 
       async function saveEvents(list, message) {
         const payload = JSON.stringify({ events: list }, null, 2);
-        const content = utf8ToBase64(payload);
+        const content = _b64(payload);
         let lastErr = null;
         for (let attempt = 0; attempt < 5; attempt++) {
           let sha = null;
           try {
-            const file = await ghGetFile(EVENTS_PATH);
+            const file = await _ghGet(EVENTS_PATH);
             sha = file && file.sha ? file.sha : null;
           } catch (_) { sha = null; }
           eventsFileSha = sha;
           try {
-            const res = await ghPutFile(EVENTS_PATH, content, message, sha);
+            const res = await _ghPut(EVENTS_PATH, content, message, sha);
             eventsFileSha = res?.content?.sha || sha;
             return;
           } catch (err) {
@@ -3903,7 +3943,7 @@
           return yy === y && mm === m;
         }).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time||"").localeCompare(String(b.time||"")));
         if (!items.length) {
-          list.innerHTML = `<div class="cal-event-card"><div class="when">Месяц</div><h4>Нет событий</h4><p>Наведите на зелёную дату — подсказка. На телефоне нажмите на дату.${isEditor ? " Добавьте событие кнопкой выше." : ""}</p></div>`;
+          list.innerHTML = `<div class="cal-event-card"><div class="when">Месяц</div><h4>Нет событий</h4><p>Наведите на зелёную дату — подсказка. На телефоне нажмите на дату.${_isEd() ? " Добавьте событие кнопкой выше." : ""}</p></div>`;
           return;
         }
         list.innerHTML = items.map(e => {
@@ -3912,7 +3952,7 @@
             <div class="when">${dd}.${mm}.${yy}${e.time ? " · " + e.time : ""}</div>
             <h4>${e.title || ""}</h4>
             <p>${e.text || ""}</p>
-            <div class="ev-actions${isEditor ? " open" : ""}">
+            <div class="ev-actions${_isEd() ? " open" : ""}">
               <button type="button" class="btn btn-outline ev-edit" data-id="${e.id}">Изменить</button>
               <button type="button" class="btn btn-outline ev-del" data-id="${e.id}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
             </div>
@@ -3920,7 +3960,7 @@
         }).join("");
         list.querySelectorAll(".ev-edit").forEach(btn => btn.addEventListener("click", () => openEventEditor(btn.getAttribute("data-id"))));
         list.querySelectorAll(".ev-del").forEach(btn => btn.addEventListener("click", async () => {
-          if (!isEditor) return;
+          if (!_isEd()) return;
           if (!confirm("Удалить событие?")) return;
           const id = btn.getAttribute("data-id");
           const prev = EVENTS.slice();
@@ -3988,7 +4028,8 @@
 
       function openEventEditor(id) {
         try {
-          if (!isEditor) {
+          const ed = (typeof isEditor !== "undefined") ? isEditor : (typeof window.geofakIsEditor === "function" ? window.geofakIsEditor() : sessionStorage.getItem("geofak_editor") === "1");
+          if (!ed) {
             alert("Сначала войдите как редактор");
             return;
           }
@@ -4056,7 +4097,7 @@
       });
       document.getElementById("eventEditForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!isEditor) return;
+        if (!_isEd()) return;
         const id = document.getElementById("eventEditId").value;
         const date = document.getElementById("eventEditDate").value;
         const time = document.getElementById("eventEditTime").value.trim();
