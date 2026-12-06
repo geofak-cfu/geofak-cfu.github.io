@@ -3987,22 +3987,73 @@
       }
 
       function openEventEditor(id) {
-        if (!isEditor) return;
-        const item = id ? EVENTS.find(x => x.id === id) : null;
-        document.getElementById("eventEditId").value = item ? item.id : "";
-        document.getElementById("eventEditDate").value = item ? item.date : iso(view.getFullYear(), view.getMonth(), Math.min(view.getDate() || 1, 28));
-        document.getElementById("eventEditTime").value = item ? (item.time || "") : "";
-        document.getElementById("eventEditName").value = item ? (item.title || "") : "";
-        document.getElementById("eventEditText").value = item ? (item.text || "") : "";
-        document.getElementById("eventEditTitle").textContent = item ? "Изменить событие" : "Новое событие";
-        const err = document.getElementById("eventEditError");
-        if (err) { err.style.display = "none"; err.textContent = ""; }
-        document.getElementById("eventEditOverlay")?.classList.add("open");
+        try {
+          if (!isEditor) {
+            alert("Сначала войдите как редактор");
+            return;
+          }
+          const overlay = document.getElementById("eventEditOverlay");
+          if (!overlay) {
+            alert("Окно редактора события не найдено. Обновите index.html на сайте.");
+            return;
+          }
+          const item = id ? EVENTS.find(x => x.id === id) : null;
+          const today = new Date();
+          const defaultDate = iso(view.getFullYear(), view.getMonth(), Math.min(today.getDate(), 28));
+          const elId = document.getElementById("eventEditId");
+          const elDate = document.getElementById("eventEditDate");
+          const elTime = document.getElementById("eventEditTime");
+          const elName = document.getElementById("eventEditName");
+          const elText = document.getElementById("eventEditText");
+          const elTitle = document.getElementById("eventEditTitle");
+          if (!elDate || !elName) {
+            alert("Поля формы события не найдены");
+            return;
+          }
+          if (elId) elId.value = item ? item.id : "";
+          elDate.value = item ? item.date : defaultDate;
+          if (elTime) elTime.value = item ? (item.time || "") : "";
+          elName.value = item ? (item.title || "") : "";
+          if (elText) elText.value = item ? (item.text || "") : "";
+          if (elTitle) elTitle.textContent = item ? "Изменить событие" : "Новое событие";
+          const err = document.getElementById("eventEditError");
+          if (err) { err.style.display = "none"; err.textContent = ""; }
+          overlay.classList.add("open");
+          overlay.style.display = "flex";
+          overlay.style.opacity = "1";
+          overlay.style.visibility = "visible";
+        } catch (e) {
+          console.error(e);
+          alert("Ошибка открытия редактора: " + (e.message || e));
+        }
       }
 
-      document.getElementById("calAddEventBtn")?.addEventListener("click", () => openEventEditor(null));
-      document.getElementById("closeEventEditModal")?.addEventListener("click", () => document.getElementById("eventEditOverlay")?.classList.remove("open"));
-      document.getElementById("eventEditCancelBtn")?.addEventListener("click", () => document.getElementById("eventEditOverlay")?.classList.remove("open"));
+      function closeEventEditor() {
+        const overlay = document.getElementById("eventEditOverlay");
+        if (!overlay) return;
+        overlay.classList.remove("open");
+        overlay.style.display = "";
+        overlay.style.opacity = "";
+        overlay.style.visibility = "";
+      }
+
+      // делегирование — работает даже если кнопка перерисовалась
+      document.addEventListener("click", (e) => {
+        const addBtn = e.target.closest("#calAddEventBtn");
+        if (addBtn) {
+          e.preventDefault();
+          openEventEditor(null);
+          return;
+        }
+        if (e.target.closest("#closeEventEditModal") || e.target.closest("#eventEditCancelBtn")) {
+          e.preventDefault();
+          closeEventEditor();
+          return;
+        }
+        if (e.target.id === "eventEditOverlay") {
+          closeEventEditor();
+        }
+      });
       document.getElementById("eventEditForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!isEditor) return;
@@ -4026,7 +4077,7 @@
           if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
           await saveEvents(next, (id ? "Update" : "Add") + " event: " + title.slice(0, 40));
           EVENTS = next;
-          document.getElementById("eventEditOverlay")?.classList.remove("open");
+          closeEventEditor();
           render();
         } catch (ex) {
           if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
