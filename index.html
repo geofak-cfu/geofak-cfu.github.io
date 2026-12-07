@@ -950,6 +950,17 @@
     .org-card .org-actions.open { display: flex; }
     .org-card .org-actions .btn { padding: 6px 12px; font-size: 12px; }
 
+  
+    .apps-editor-bar, .stipends-editor-bar, .resources-editor-bar {
+      display: none; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .apps-editor-bar.open, .stipends-editor-bar.open, .resources-editor-bar.open { display: flex; }
+    .app-card .app-edit-actions, .stipend-card .st-edit-actions, .resource-card .res-actions {
+      display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .app-card .app-edit-actions.open, .stipend-card .st-edit-actions.open, .resource-card .res-actions.open { display: flex; }
+    .app-edit-actions .btn, .st-edit-actions .btn, .res-actions .btn { padding: 6px 12px; font-size: 12px; }
+
   </style>
 </head>
 <body>
@@ -1058,7 +1069,9 @@
 
   <h1>О Геофаке</h1>
 
-  <p>Факультет географии, геоэкологии и туризма — это место с богатой историей, своими традициями и особенной атмосферой. Здесь встречаются люди, которых объединяет интерес к окружающему миру, стремление открывать новое и желание видеть гораздо больше, чем привычные границы на карте.</p>
+  <h2>Место, где география становится частью жизни</h2>
+
+  <p>Географический факультет Крымского федерального университета имени В. И. Вернадского — это место с богатой историей, своими традициями и особенной атмосферой. Здесь встречаются люди, которых объединяет интерес к окружающему миру, стремление открывать новое и желание видеть гораздо больше, чем привычные границы на карте.</p>
 
   <p>История географического образования в Крыму началась ещё в <strong>1918 году</strong>, с момента основания Таврического университета. Сам факультет был основан в <strong>1934 году</strong>. С его становлением связаны имена выдающихся отечественных учёных, среди которых академик Владимир Иванович Вернадский, возглавлявший университет в 1919–1920 годах, Василий Афанасьевич Обручев и Николай Иванович Андрусов. Впоследствии факультет стал alma mater для многих известных исследователей, в том числе академиков Дмитрия Ивановича Щербакова и Николая Васильевича Багрова.</p>
 
@@ -1139,6 +1152,17 @@
     .org-card .org-actions { display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .org-card .org-actions.open { display: flex; }
     .org-card .org-actions .btn { padding: 6px 12px; font-size: 12px; }
+
+  
+    .apps-editor-bar, .stipends-editor-bar, .resources-editor-bar {
+      display: none; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .apps-editor-bar.open, .stipends-editor-bar.open, .resources-editor-bar.open { display: flex; }
+    .app-card .app-edit-actions, .stipend-card .st-edit-actions, .resource-card .res-actions {
+      display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .app-card .app-edit-actions.open, .stipend-card .st-edit-actions.open, .resource-card .res-actions.open { display: flex; }
+    .app-edit-actions .btn, .st-edit-actions .btn, .res-actions .btn { padding: 6px 12px; font-size: 12px; }
 
   </style>
 </section>
@@ -1266,52 +1290,15 @@
       <div class="section-collapse-body" id="collapse-applications">
         <div class="section-collapse-inner">
 
-      <div class="applications-grid">
-        <article class="app-card">
-          <div class="app-card-top">
-            <span class="app-badge">Онлайн-форма</span><h3>Справка об обучении</h3><p>Оформление справки об обучении через форму Яндекс Форм. Отсканируйте QR-код камерой телефона или перейдите по ссылке. Справка будет готова через 3 рабочих дня, забирать - в деканате, ауд. 436</p>
-            <div class="qr-box"><a href="https://forms.yandex.ru/u/68835593e010db06e822b92a/" target="_blank" rel="noopener" class="qr-link" title="Перейти к форме оформления справки об обучении"><img src="qr-spravka.png" alt="QR-код" width="96" height="96"></a><div class="qr-caption"><strong>QR-код и ссылка на форму</strong><span>Нажмите на QR-код или кнопку ниже, чтобы открыть форму заполнения.</span></div></div>
-          </div>
-          <div class="app-actions"><a href="https://forms.yandex.ru/u/68835593e010db06e822b92a/" target="_blank" rel="noopener" class="btn btn-primary">Перейти к заполнению формы <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></a></div>
-        </article>
-        <article class="app-card" id="dormitory-application">
-          <div class="app-card-top">
-            <span class="app-badge">Первокурсникам · бакалавриат</span><h3>Заявление на койко-место в общежитии</h3><p>Открыта подача заявлений на поселение в общежитие для первокурсников факультета географии, геоэкологии и туризма (1-я волна).</p>
-            <ol class="dorm-steps">
-              <li>Скачайте и заполните бланк заявления.</li><li>Приложите копию паспорта (стр. 2, 3, 5) и документ о льготе — если есть.</li>
-              <li><strong>Дистанционно:</strong> отправьте заявление и сканы на <a href="mailto:strachkova_nv@cfuv.ru">strachkova_nv@cfuv.ru</a>. Оригинал заявления и копии документов принесите при получении ордера.</li>
-              <li></strong> Актуальная информация о подачи заявлений будет размещаться ближе к августу 2027 года</li>
-            </ol>
-            <p class="dorm-note">Комиссия сформирует списки с учётом льготных категорий. О выдаче ордеров сообщим отдельно. Вопросы — в <a href="https://max.ru/join/dLZkoOsvIsk2JKLxgGyykmzuyJXv4N2P6pqZM8_TVjU" target="_blank" rel="noopener">чате первокурсников в Max</a>, либо в личные сообщения <a href="https://vk.ru/glorfin" target="_blank" rel="noopener">Артем Гребнев</a></p>
-          </div>
-          <div class="app-actions">
-            <a href="Zayavlenie_na_obschezhitie.pdf" download class="btn btn-primary">Скачать бланк заявления <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></a>
-            <a href="mailto:strachkova_nv@cfuv.ru?subject=Заявление%20на%20общежитие" class="btn btn-outline">Написать на почту</a>
-          </div>
-        </article>
-
-        <article class="app-card" id="material-support">
-          <div class="app-card-top">
-            <span class="app-badge">С 19 января 2026</span>
-            <h3>Материальная поддержка обучающихся</h3>
-            <p>С 1 января 2026 действует новое Положение (приказ КФУ №&nbsp;1797 от 29.12.2025). Можно подать заявление на регулярную или единовременную материальную помощь, если вы относитесь к одной из предусмотренных категорий.</p>
-            <ul class="dorm-steps" style="list-style:disc;margin:0 0 0 18px;">
-              <li><strong>Приём документов</strong> по новому положению — с <strong>19 января 2026</strong>.</li>
-              <li>Списки категорий и размеры выплат — в материалах финансового управления КФУ (ссылки ниже).</li>
-              <li>Заявление заполняйте по образцу: ФИО и адрес — <strong>по одной букве в клетке</strong>.</li>
-            </ul>
-            <p class="dorm-note">Полный текст положения — в приказе. Актуальные разъяснения и образцы также публикует сообщество <a href="https://vk.com/cfu.finsup" target="_blank" rel="noopener">финансовой поддержки КФУ</a>.</p>
-          </div>
-          <div class="app-actions" style="flex-wrap:wrap;">
-            <a href="Prikaz_1797_ot_29_12_2025.pdf" target="_blank" rel="noopener" class="btn btn-primary">Приказ и положение (PDF)</a>
-            <a href="https://vk.com/@cfu.finsup-dokumenty-materialnoi-podderzhki" target="_blank" rel="noopener" class="btn btn-outline">Категории получателей</a>
-            <a href="https://vk.com/@cfu.finsup-razmery-okazaniya-materialnoi-podderzhki-obuchauschimsya-po" target="_blank" rel="noopener" class="btn btn-outline">Размеры выплат</a>
-            <a href="https://vk.com/@-216414363-obrazec-zayavleniya-na-materialnuu-podderzhku" target="_blank" rel="noopener" class="btn btn-outline">Образец заявления</a>
-          </div>
-        </article>
-
+      
+      <div class="apps-editor-bar" id="appsEditorBar">
+        <button type="button" class="btn btn-primary btn-sm" id="appAddBtn">+ Добавить карточку</button>
+        <span style="font-size:12px;color:var(--ink-muted);">Редактор документов: сохраняется на сайт</span>
       </div>
-    </div>
+      <div class="applications-grid" id="appsGrid">
+        <p style="color:var(--ink-muted);grid-column:1/-1;">Загрузка…</p>
+      </div>
+
   
         </div>
       </div>
@@ -1328,34 +1315,16 @@
       <div class="section-collapse-body" id="collapse-stipends">
         <div class="section-collapse-inner">
 
-      <div class="stipend-grid">
-        <article class="stipend-card">
-          <h3>Академическая стипендия</h3>
-          <p>Государственная академическая стипендия назначается студентам очной формы обучения, обучающимся за счёт бюджета, по результатам промежуточной аттестации — в порядке, установленном университетом.</p>
-          <ul>
-            <li>Учитывается успешное закрытие сессии</li>
-            <li>Условия и размер определяет КФУ</li>
-            <li>Актуальные правила — в официальных документах университета</li>
-          </ul>
-        </article>
-        <article class="stipend-card">
-          <h3>ПГАС</h3>
-          <p>Повышенная государственная академическая стипендия — для студентов с значимыми достижениями в учёбе, науке, общественной, культурно-творческой или спортивной деятельности (по действующим критериям).</p>
-          <ul>
-            <li>Назначается по конкурсу</li>
-            <li>Нужно подтверждение достижений</li>
-            <li>Сроки подачи объявляет университет каждый период</li>
-          </ul>
-        </article>
+      
+      <div class="stipends-editor-bar" id="stipendsEditorBar">
+        <button type="button" class="btn btn-primary btn-sm" id="stipendAddBtn">+ Добавить блок</button>
+        <button type="button" class="btn btn-outline btn-sm" id="stipendContactEditBtn">Изменить контакт</button>
+        <span style="font-size:12px;color:var(--ink-muted);">Редактор стипендий</span>
       </div>
-      <div class="stipend-card" style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-        <div>
-          <h3 style="margin-bottom:6px;">Куда обратиться</h3>
-          <p style="margin:0;">По вопросам академической и повышенной государственной академической стипендии можно обращаться к студенческому лидеру факультета — <strong>Марине Змеёк</strong>.</p>
-        </div>
-        <a class="btn btn-primary" href="https://vk.ru/id409891053" target="_blank" rel="noopener">Написать ВКонтакте ↗</a>
+      <div id="stipendsRoot">
+        <p style="color:var(--ink-muted);">Загрузка…</p>
       </div>
-    </div>
+
   
         </div>
       </div>
@@ -1536,6 +1505,10 @@
         <h2 style="font-size:28px;">Научные ресурсы</h2>
         <p>Площадки для поиска литературы и научной информации. Условия доступа зависят от ресурса.</p>
       </div>
+      <div class="resources-editor-bar" id="resourcesEditorBar">
+        <button type="button" class="btn btn-primary btn-sm" id="resAddBtn">+ Добавить ресурс</button>
+        <span style="font-size:12px;color:var(--ink-muted);">Редактор научных ресурсов</span>
+      </div>
       <div class="resources-grid" id="libResourcesGrid"></div>
     </div>
   
@@ -1711,6 +1684,78 @@
   
   
   
+  
+  <div class="modal-overlay" id="appEditOverlay">
+    <div class="modal" style="max-width:640px;width:calc(100vw - 32px);">
+      <div class="modal-header"><h3 id="appEditTitle">Карточка документа</h3>
+        <button type="button" class="modal-close" id="closeAppEditModal">×</button></div>
+      <div class="modal-body">
+        <form id="appEditForm">
+          <input type="hidden" id="appEditId">
+          <div class="form-group"><label>Бейдж</label><input type="text" id="appEditBadge" placeholder="Онлайн-форма"></div>
+          <div class="form-group"><label>Заголовок</label><input type="text" id="appEditName" required></div>
+          <div class="form-group"><label>Описание</label><textarea id="appEditText" style="min-height:80px;" required></textarea></div>
+          <div class="form-group"><label>Шаги (каждый с новой строки)</label><textarea id="appEditSteps" style="min-height:80px;" placeholder="Шаг 1&#10;Шаг 2"></textarea></div>
+          <div class="form-group"><label>Примечание</label><textarea id="appEditNote" style="min-height:60px;"></textarea></div>
+          <div class="form-group"><label>URL кнопки</label><input type="text" id="appEditBtnUrl" placeholder="https://... или file.pdf"></div>
+          <div class="form-group"><label>Текст кнопки</label><input type="text" id="appEditBtnLabel" placeholder="Открыть / Скачать"></div>
+          <div class="form-group"><label>QR картинка (имя файла на сайте, необяз.)</label><input type="text" id="appEditQrImg" placeholder="qr-spravka.png"></div>
+          <div class="form-group"><label>QR ссылка (необяз.)</label><input type="text" id="appEditQrUrl"></div>
+          <p id="appEditError" style="display:none;color:#b91c1c;font-size:13px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="appEditSaveBtn">Сохранить</button>
+            <button type="button" class="btn btn-outline" id="appEditCancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="stipendEditOverlay">
+    <div class="modal" style="max-width:560px;width:calc(100vw - 32px);">
+      <div class="modal-header"><h3 id="stipendEditTitle">Блок стипендии</h3>
+        <button type="button" class="modal-close" id="closeStipendEditModal">×</button></div>
+      <div class="modal-body">
+        <form id="stipendEditForm">
+          <input type="hidden" id="stipendEditId">
+          <input type="hidden" id="stipendEditMode" value="card">
+          <div class="form-group"><label>Заголовок</label><input type="text" id="stipendEditName" required></div>
+          <div class="form-group"><label>Текст</label><textarea id="stipendEditText" style="min-height:90px;" required></textarea></div>
+          <div class="form-group" id="stipendBulletsWrap"><label>Пункты списка (с новой строки)</label><textarea id="stipendEditBullets" style="min-height:80px;"></textarea></div>
+          <div class="form-group" id="stipendBtnWrap" style="display:none;">
+            <label>Текст кнопки</label><input type="text" id="stipendEditBtnLabel">
+            <label style="margin-top:8px;display:block;">Ссылка кнопки</label><input type="text" id="stipendEditBtnUrl">
+          </div>
+          <p id="stipendEditError" style="display:none;color:#b91c1c;font-size:13px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="stipendEditSaveBtn">Сохранить</button>
+            <button type="button" class="btn btn-outline" id="stipendEditCancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="resEditOverlay">
+    <div class="modal" style="max-width:520px;width:calc(100vw - 32px);">
+      <div class="modal-header"><h3 id="resEditTitle">Научный ресурс</h3>
+        <button type="button" class="modal-close" id="closeResEditModal">×</button></div>
+      <div class="modal-body">
+        <form id="resEditForm">
+          <input type="hidden" id="resEditId">
+          <div class="form-group"><label>Название</label><input type="text" id="resEditName" required></div>
+          <div class="form-group"><label>Описание</label><textarea id="resEditDesc" style="min-height:80px;" required></textarea></div>
+          <div class="form-group"><label>Ссылка</label><input type="url" id="resEditUrl" required></div>
+          <p id="resEditError" style="display:none;color:#b91c1c;font-size:13px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="resEditSaveBtn">Сохранить</button>
+            <button type="button" class="btn btn-outline" id="resEditCancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="orgEditOverlay">
     <div class="modal" role="dialog" aria-modal="true" style="max-width:520px;width:calc(100vw - 32px);">
       <div class="modal-header">
@@ -1971,6 +2016,16 @@
       const orgsBar = document.getElementById("orgsEditorBar");
       if (orgsBar) orgsBar.classList.toggle("open", !!isEditor);
       document.querySelectorAll(".org-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+      const appsBar = document.getElementById("appsEditorBar");
+      if (appsBar) appsBar.classList.toggle("open", !!isEditor);
+      document.querySelectorAll(".app-edit-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+      const stBar = document.getElementById("stipendsEditorBar");
+      if (stBar) stBar.classList.toggle("open", !!isEditor);
+      document.querySelectorAll(".st-edit-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+      const resBar = document.getElementById("resourcesEditorBar");
+      if (resBar) resBar.classList.toggle("open", !!isEditor);
+      document.querySelectorAll(".res-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+
 
     }
 
@@ -3347,6 +3402,11 @@
       }
 
       function renderResources() {
+        // Если подключён редактор ресурсов — используем его
+        if (typeof renderResourcesEditable === "function" && typeof resourcesCache !== "undefined") {
+          renderResourcesEditable();
+          return;
+        }
         const box = document.getElementById("libResourcesGrid");
         if (!box) return;
         box.innerHTML = RESOURCES.map(r => `
@@ -3921,6 +3981,376 @@
     
     
     
+    
+    // ===================== РЕДАКТОР: ДОКУМЕНТЫ / СТИПЕНДИИ / РЕСУРСЫ =====================
+    const APPS_PATH = "data/applications.json";
+    const STIPENDS_PATH = "data/stipends.json";
+    const RESOURCES_PATH = "data/resources.json";
+    const APPS_DEFAULTS = [{"id": "app_spravka", "badge": "Онлайн-форма", "title": "Справка об обучении", "text": "Оформление справки об обучении через форму Яндекс Форм. Отсканируйте QR-код камерой телефона или перейдите по ссылке. Справка будет готова через 3 рабочих дня, забирать — в деканате, ауд. 436.", "qrImage": "qr-spravka.png", "qrUrl": "https://forms.yandex.ru/u/68835593e010db06e822b92a/", "buttons": [{"label": "Перейти к заполнению формы", "url": "https://forms.yandex.ru/u/68835593e010db06e822b92a/", "primary": true}]}, {"id": "app_dorm", "badge": "Первокурсникам · бакалавриат", "title": "Заявление на койко-место в общежитии", "text": "Открыта подача заявлений на поселение в общежитие для первокурсников факультета географии, геоэкологии и туризма (1-я волна).", "steps": ["Скачайте и заполните бланк заявления.", "Приложите копию паспорта (стр. 2, 3, 5) и документ о льготе — если есть.", "Дистанционно: отправьте заявление и сканы на strachkova_nv@cfuv.ru. Оригинал принесите при получении ордера.", "Актуальная информация о подаче заявлений будет размещаться ближе к августу 2027 года."], "note": "Комиссия сформирует списки с учётом льготных категорий. Вопросы — в чате первокурсников или у кураторов.", "buttons": [{"label": "Скачать бланк заявления", "url": "Zayavlenie_na_obschezhitie.pdf", "primary": true, "download": true}]}, {"id": "app_material", "badge": "С 19 января 2026", "title": "Материальная поддержка обучающихся", "text": "С 1 января 2026 действует новое Положение (приказ КФУ № 1797 от 29.12.2025). Можно подать заявление на регулярную или единовременную материальную помощь.", "steps": ["Приём документов по новому положению — с 19 января 2026.", "Списки категорий и размеры выплат — в материалах финансового управления КФУ.", "Заявление заполняйте по образцу: ФИО и адрес — по одной букве в клетке."], "note": "Полный текст положения — в приказе. Разъяснения публикует сообщество финансовой поддержки КФУ.", "buttons": [{"label": "Приказ и положение (PDF)", "url": "Prikaz_1797_ot_29_12_2025.pdf", "primary": true}, {"label": "Категории получателей", "url": "https://vk.com/@cfu.finsup-dokumenty-materialnoi-podderzhki", "primary": false}, {"label": "Размеры выплат", "url": "https://vk.com/@cfu.finsup-razmery-okazaniya-materialnoi-podderzhki-obuchauschimsya-po", "primary": false}, {"label": "Образец заявления", "url": "https://vk.com/@-216414363-obrazec-zayavleniya-na-materialnuu-podderzhku", "primary": false}]}];
+    const STIPENDS_DEFAULTS = {"intro": "Кратко о двух видах выплат. Конкретные суммы, сроки и пакет документов смотрите в приказах КФУ и объявлениях деканата — они могут меняться.", "cards": [{"id": "st_academic", "title": "Академическая стипендия", "text": "Государственная академическая стипендия назначается студентам очной формы обучения, обучающимся за счёт бюджета, по результатам промежуточной аттестации — в порядке, установленном университетом.", "bullets": ["Учитывается успешное закрытие сессии", "Условия и размер определяет КФУ", "Актуальные правила — в официальных документах университета"]}, {"id": "st_pgas", "title": "ПГАС", "text": "Повышенная государственная академическая стипендия — для студентов с значимыми достижениями в учёбе, науке, общественной, культурно-творческой или спортивной деятельности (по действующим критериям).", "bullets": ["Назначается по конкурсу", "Нужно подтверждение достижений", "Сроки подачи объявляет университет каждый период"]}], "contact": {"title": "Куда обратиться", "text": "По вопросам академической и повышенной государственной академической стипендии можно обращаться к студенческому лидеру факультета — Марине Змеёк.", "btnLabel": "Написать ВКонтакте ↗", "btnUrl": "https://vk.ru/id409891053"}};
+    const RESOURCES_DEFAULTS = [{"id": "res_elib", "title": "eLIBRARY.RU", "desc": "Российская научная электронная библиотека журналов и публикаций.", "url": "https://www.elibrary.ru/"}, {"id": "res_cyber", "title": "КиберЛенинка", "desc": "Открытые научные статьи по широкому кругу дисциплин.", "url": "https://cyberleninka.ru/"}, {"id": "res_scholar", "title": "Google Scholar", "desc": "Поиск научных работ и цитирований.", "url": "https://scholar.google.com/"}, {"id": "res_rsl", "title": "РГБ", "desc": "Российская государственная библиотека — каталоги и сервисы.", "url": "https://www.rsl.ru/"}, {"id": "res_neb", "title": "НЭБ", "desc": "Национальная электронная библиотека.", "url": "https://rusneb.ru/"}, {"id": "res_openalex", "title": "OpenAlex", "desc": "Открытый каталог научных публикаций и метаданных.", "url": "https://openalex.org/"}, {"id": "res_crossref", "title": "Crossref", "desc": "Реестр DOI и библиографических данных.", "url": "https://www.crossref.org/"}, {"id": "res_doaj", "title": "DOAJ", "desc": "Каталог журналов открытого доступа.", "url": "https://doaj.org/"}, {"id": "res_worldcat", "title": "WorldCat", "desc": "Каталог библиотечных фондов по всему миру.", "url": "https://search.worldcat.org/"}, {"id": "res_archive", "title": "Internet Archive", "desc": "Цифровой архив книг и документов (условия доступа различаются).", "url": "https://archive.org/"}];
+    let appsCache = APPS_DEFAULTS.slice();
+    let stipendsCache = JSON.parse(JSON.stringify(STIPENDS_DEFAULTS));
+    let resourcesCache = RESOURCES_DEFAULTS.slice();
+
+    function _edOn() {
+      if (typeof isEditor !== "undefined") return !!isEditor;
+      if (typeof window.geofakIsEditor === "function") return !!window.geofakIsEditor();
+      return sessionStorage.getItem("geofak_editor") === "1";
+    }
+    function _esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    async function _saveJson(path, obj, message) {
+      if (typeof ghPutFile !== "function" || typeof utf8ToBase64 !== "function") throw new Error("Войдите как редактор");
+      const content = utf8ToBase64(JSON.stringify(obj, null, 2));
+      let lastErr = null;
+      for (let i = 0; i < 5; i++) {
+        let sha = null;
+        try {
+          const file = await ghGetFile(path);
+          sha = file && file.sha ? file.sha : null;
+        } catch (_) {}
+        try {
+          await ghPutFile(path, content, message, sha);
+          return;
+        } catch (err) {
+          lastErr = err;
+          if (err && (err.status === 409 || err.status === 422)) {
+            await new Promise(r => setTimeout(r, 250 + i * 200));
+            continue;
+          }
+          break;
+        }
+      }
+      throw lastErr || new Error("Ошибка сохранения");
+    }
+    async function _loadJson(path) {
+      const bust = Date.now();
+      try {
+        const res = await fetch(`${location.origin}/${path}?t=${bust}`, { cache: "no-store" });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      try {
+        const R = (typeof REPO !== "undefined") ? REPO : { owner: "geofak-cfu", repo: "geofak-cfu.github.io", branch: "main" };
+        const res2 = await fetch(`https://raw.githubusercontent.com/${R.owner}/${R.repo}/${R.branch}/${path}?t=${bust}`, { cache: "no-store" });
+        if (res2.ok) return await res2.json();
+      } catch (_) {}
+      return null;
+    }
+
+    // ---- APPLICATIONS ----
+    function renderApps() {
+      const grid = document.getElementById("appsGrid");
+      if (!grid) return;
+      const ed = _edOn();
+      if (!appsCache.length) {
+        grid.innerHTML = `<p style="color:var(--ink-muted);grid-column:1/-1;">Пока нет карточек.${ed ? " Добавьте первую." : ""}</p>`;
+        return;
+      }
+      grid.innerHTML = appsCache.map(a => {
+        const steps = (a.steps && a.steps.length)
+          ? `<ol class="dorm-steps">${a.steps.map(s => `<li>${_esc(s)}</li>`).join("")}</ol>` : "";
+        const note = a.note ? `<p class="dorm-note">${_esc(a.note)}</p>` : "";
+        const qr = (a.qrImage || a.qrUrl) ? `<div class="qr-box">${a.qrUrl && a.qrImage ? `<a href="${_esc(a.qrUrl)}" target="_blank" rel="noopener" class="qr-link"><img src="${_esc(a.qrImage)}" alt="QR" width="96" height="96"></a>` : (a.qrImage ? `<img src="${_esc(a.qrImage)}" alt="QR" width="96" height="96">` : "")}<div class="qr-caption"><strong>QR-код</strong><span>Нажмите, чтобы открыть</span></div></div>` : "";
+        const btns = (a.buttons || []).map(b =>
+          `<a class="btn ${b.primary ? "btn-primary" : "btn-outline"}" href="${_esc(b.url)}" ${b.download ? "download" : ""} target="_blank" rel="noopener">${_esc(b.label)}</a>`
+        ).join("");
+        return `<article class="app-card" data-id="${_esc(a.id)}">
+          <div class="app-card-top">
+            ${a.badge ? `<span class="app-badge">${_esc(a.badge)}</span>` : ""}
+            <h3>${_esc(a.title)}</h3>
+            <p>${_esc(a.text)}</p>
+            ${steps}${note}${qr}
+          </div>
+          <div class="app-actions" style="flex-wrap:wrap;">${btns}</div>
+          <div class="app-edit-actions${ed ? " open" : ""}">
+            <button type="button" class="btn btn-outline app-edit-btn" data-id="${_esc(a.id)}">Изменить</button>
+            <button type="button" class="btn btn-outline app-del-btn" data-id="${_esc(a.id)}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
+          </div>
+        </article>`;
+      }).join("");
+      grid.querySelectorAll(".app-edit-btn").forEach(btn => btn.addEventListener("click", () => openAppEditor(btn.dataset.id)));
+      grid.querySelectorAll(".app-del-btn").forEach(btn => btn.addEventListener("click", async () => {
+        if (!_edOn()) return;
+        if (!confirm("Удалить карточку?")) return;
+        const id = btn.dataset.id;
+        const prev = appsCache.slice();
+        appsCache = appsCache.filter(x => x.id !== id);
+        renderApps();
+        try { await _saveJson(APPS_PATH, { items: appsCache }, "Delete application " + id); }
+        catch (e) { appsCache = prev; renderApps(); alert(e.message || e); }
+      }));
+      if (typeof updateEditorUI === "function") updateEditorUI();
+    }
+    function openAppEditor(id) {
+      if (!_edOn()) return;
+      const a = id ? appsCache.find(x => x.id === id) : null;
+      document.getElementById("appEditId").value = a ? a.id : "";
+      document.getElementById("appEditBadge").value = a ? (a.badge || "") : "";
+      document.getElementById("appEditName").value = a ? (a.title || "") : "";
+      document.getElementById("appEditText").value = a ? (a.text || "") : "";
+      document.getElementById("appEditSteps").value = a && a.steps ? a.steps.join("\n") : "";
+      document.getElementById("appEditNote").value = a ? (a.note || "") : "";
+      const b0 = a && a.buttons && a.buttons[0] ? a.buttons[0] : {};
+      document.getElementById("appEditBtnUrl").value = b0.url || "";
+      document.getElementById("appEditBtnLabel").value = b0.label || "";
+      document.getElementById("appEditQrImg").value = a ? (a.qrImage || "") : "";
+      document.getElementById("appEditQrUrl").value = a ? (a.qrUrl || "") : "";
+      document.getElementById("appEditTitle").textContent = a ? "Изменить карточку" : "Новая карточка";
+      const err = document.getElementById("appEditError");
+      if (err) { err.style.display = "none"; }
+      document.getElementById("appEditOverlay")?.classList.add("open");
+    }
+    document.getElementById("appAddBtn")?.addEventListener("click", () => openAppEditor(null));
+    document.getElementById("closeAppEditModal")?.addEventListener("click", () => document.getElementById("appEditOverlay")?.classList.remove("open"));
+    document.getElementById("appEditCancelBtn")?.addEventListener("click", () => document.getElementById("appEditOverlay")?.classList.remove("open"));
+    document.getElementById("appEditForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!_edOn()) return;
+      const id = document.getElementById("appEditId").value;
+      const title = document.getElementById("appEditName").value.trim();
+      const textVal = document.getElementById("appEditText").value.trim();
+      const steps = document.getElementById("appEditSteps").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const btnUrl = document.getElementById("appEditBtnUrl").value.trim();
+      const btnLabel = document.getElementById("appEditBtnLabel").value.trim();
+      const buttons = (btnUrl && btnLabel) ? [{ label: btnLabel, url: btnUrl, primary: true }] : [];
+      // preserve extra buttons when editing
+      if (id) {
+        const old = appsCache.find(x => x.id === id);
+        if (old && old.buttons && old.buttons.length > 1) {
+          buttons.push(...old.buttons.slice(1));
+        }
+      }
+      const row = {
+        id: id || ("app_" + Date.now().toString(36)),
+        badge: document.getElementById("appEditBadge").value.trim(),
+        title, text: textVal, steps, note: document.getElementById("appEditNote").value.trim(),
+        qrImage: document.getElementById("appEditQrImg").value.trim(),
+        qrUrl: document.getElementById("appEditQrUrl").value.trim(),
+        buttons
+      };
+      const next = appsCache.slice();
+      if (id) {
+        const i = next.findIndex(x => x.id === id);
+        if (i >= 0) next[i] = row; else next.push(row);
+      } else next.push(row);
+      const saveBtn = document.getElementById("appEditSaveBtn");
+      const err = document.getElementById("appEditError");
+      try {
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
+        await _saveJson(APPS_PATH, { items: next }, (id ? "Update" : "Add") + " application");
+        appsCache = next;
+        document.getElementById("appEditOverlay")?.classList.remove("open");
+        renderApps();
+      } catch (ex) {
+        if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Сохранить"; }
+      }
+    });
+
+    // ---- STIPENDS ----
+    function renderStipends() {
+      const root = document.getElementById("stipendsRoot");
+      if (!root) return;
+      const ed = _edOn();
+      const d = stipendsCache;
+      const cards = (d.cards || []).map(c => `
+        <article class="stipend-card" data-id="${_esc(c.id)}">
+          <h3>${_esc(c.title)}</h3>
+          <p>${_esc(c.text)}</p>
+          ${(c.bullets && c.bullets.length) ? `<ul>${c.bullets.map(b => `<li>${_esc(b)}</li>`).join("")}</ul>` : ""}
+          <div class="st-edit-actions${ed ? " open" : ""}">
+            <button type="button" class="btn btn-outline st-edit-btn" data-id="${_esc(c.id)}">Изменить</button>
+            <button type="button" class="btn btn-outline st-del-btn" data-id="${_esc(c.id)}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
+          </div>
+        </article>`).join("");
+      const ct = d.contact || {};
+      root.innerHTML = `
+        <div class="stipend-grid">${cards}</div>
+        <div class="stipend-card" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+          <div>
+            <h3 style="margin-bottom:6px;">${_esc(ct.title || "Куда обратиться")}</h3>
+            <p style="margin:0;">${_esc(ct.text || "")}</p>
+          </div>
+          ${ct.btnUrl ? `<a class="btn btn-primary" href="${_esc(ct.btnUrl)}" target="_blank" rel="noopener">${_esc(ct.btnLabel || "Связаться")}</a>` : ""}
+        </div>`;
+      root.querySelectorAll(".st-edit-btn").forEach(btn => btn.addEventListener("click", () => openStipendEditor(btn.dataset.id, "card")));
+      root.querySelectorAll(".st-del-btn").forEach(btn => btn.addEventListener("click", async () => {
+        if (!_edOn()) return;
+        if (!confirm("Удалить блок?")) return;
+        const id = btn.dataset.id;
+        const prev = JSON.parse(JSON.stringify(stipendsCache));
+        stipendsCache.cards = (stipendsCache.cards || []).filter(x => x.id !== id);
+        renderStipends();
+        try { await _saveJson(STIPENDS_PATH, stipendsCache, "Delete stipend " + id); }
+        catch (e) { stipendsCache = prev; renderStipends(); alert(e.message || e); }
+      }));
+      if (typeof updateEditorUI === "function") updateEditorUI();
+    }
+    function openStipendEditor(id, mode) {
+      if (!_edOn()) return;
+      document.getElementById("stipendEditMode").value = mode || "card";
+      const bulletsWrap = document.getElementById("stipendBulletsWrap");
+      const btnWrap = document.getElementById("stipendBtnWrap");
+      if (mode === "contact") {
+        const ct = stipendsCache.contact || {};
+        document.getElementById("stipendEditId").value = "contact";
+        document.getElementById("stipendEditName").value = ct.title || "";
+        document.getElementById("stipendEditText").value = ct.text || "";
+        document.getElementById("stipendEditBullets").value = "";
+        document.getElementById("stipendEditBtnLabel").value = ct.btnLabel || "";
+        document.getElementById("stipendEditBtnUrl").value = ct.btnUrl || "";
+        if (bulletsWrap) bulletsWrap.style.display = "none";
+        if (btnWrap) btnWrap.style.display = "block";
+        document.getElementById("stipendEditTitle").textContent = "Контакт по стипендиям";
+      } else {
+        const c = id ? (stipendsCache.cards || []).find(x => x.id === id) : null;
+        document.getElementById("stipendEditId").value = c ? c.id : "";
+        document.getElementById("stipendEditName").value = c ? (c.title || "") : "";
+        document.getElementById("stipendEditText").value = c ? (c.text || "") : "";
+        document.getElementById("stipendEditBullets").value = c && c.bullets ? c.bullets.join("\n") : "";
+        if (bulletsWrap) bulletsWrap.style.display = "block";
+        if (btnWrap) btnWrap.style.display = "none";
+        document.getElementById("stipendEditTitle").textContent = c ? "Изменить блок" : "Новый блок";
+      }
+      const err = document.getElementById("stipendEditError");
+      if (err) err.style.display = "none";
+      document.getElementById("stipendEditOverlay")?.classList.add("open");
+    }
+    document.getElementById("stipendAddBtn")?.addEventListener("click", () => openStipendEditor(null, "card"));
+    document.getElementById("stipendContactEditBtn")?.addEventListener("click", () => openStipendEditor("contact", "contact"));
+    document.getElementById("closeStipendEditModal")?.addEventListener("click", () => document.getElementById("stipendEditOverlay")?.classList.remove("open"));
+    document.getElementById("stipendEditCancelBtn")?.addEventListener("click", () => document.getElementById("stipendEditOverlay")?.classList.remove("open"));
+    document.getElementById("stipendEditForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!_edOn()) return;
+      const mode = document.getElementById("stipendEditMode").value;
+      const saveBtn = document.getElementById("stipendEditSaveBtn");
+      const err = document.getElementById("stipendEditError");
+      const next = JSON.parse(JSON.stringify(stipendsCache));
+      if (mode === "contact") {
+        next.contact = {
+          title: document.getElementById("stipendEditName").value.trim(),
+          text: document.getElementById("stipendEditText").value.trim(),
+          btnLabel: document.getElementById("stipendEditBtnLabel").value.trim(),
+          btnUrl: document.getElementById("stipendEditBtnUrl").value.trim()
+        };
+      } else {
+        const id = document.getElementById("stipendEditId").value;
+        const row = {
+          id: id || ("st_" + Date.now().toString(36)),
+          title: document.getElementById("stipendEditName").value.trim(),
+          text: document.getElementById("stipendEditText").value.trim(),
+          bullets: document.getElementById("stipendEditBullets").value.split("\n").map(s => s.trim()).filter(Boolean)
+        };
+        next.cards = next.cards || [];
+        if (id) {
+          const i = next.cards.findIndex(x => x.id === id);
+          if (i >= 0) next.cards[i] = row; else next.cards.push(row);
+        } else next.cards.push(row);
+      }
+      try {
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
+        await _saveJson(STIPENDS_PATH, next, "Update stipends");
+        stipendsCache = next;
+        document.getElementById("stipendEditOverlay")?.classList.remove("open");
+        renderStipends();
+      } catch (ex) {
+        if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Сохранить"; }
+      }
+    });
+
+    // ---- RESOURCES (научные) ----
+    function renderResourcesEditable() {
+      const box = document.getElementById("libResourcesGrid");
+      if (!box) return;
+      const ed = _edOn();
+      box.innerHTML = resourcesCache.map(r => `
+        <div class="resource-card" data-id="${_esc(r.id)}">
+          <h4>${_esc(r.title)}</h4>
+          <p>${_esc(r.desc)}</p>
+          <a class="btn btn-outline btn-sm" href="${_esc(r.url)}" target="_blank" rel="noopener">Перейти</a>
+          <div class="res-actions${ed ? " open" : ""}">
+            <button type="button" class="btn btn-outline res-edit-btn" data-id="${_esc(r.id)}">Изменить</button>
+            <button type="button" class="btn btn-outline res-del-btn" data-id="${_esc(r.id)}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
+          </div>
+        </div>`).join("");
+      box.querySelectorAll(".res-edit-btn").forEach(btn => btn.addEventListener("click", () => openResEditor(btn.dataset.id)));
+      box.querySelectorAll(".res-del-btn").forEach(btn => btn.addEventListener("click", async () => {
+        if (!_edOn()) return;
+        if (!confirm("Удалить ресурс?")) return;
+        const id = btn.dataset.id;
+        const prev = resourcesCache.slice();
+        resourcesCache = resourcesCache.filter(x => x.id !== id);
+        renderResourcesEditable();
+        try { await _saveJson(RESOURCES_PATH, { items: resourcesCache }, "Delete resource " + id); }
+        catch (e) { resourcesCache = prev; renderResourcesEditable(); alert(e.message || e); }
+      }));
+      if (typeof updateEditorUI === "function") updateEditorUI();
+    }
+    function openResEditor(id) {
+      if (!_edOn()) return;
+      const r = id ? resourcesCache.find(x => x.id === id) : null;
+      document.getElementById("resEditId").value = r ? r.id : "";
+      document.getElementById("resEditName").value = r ? (r.title || "") : "";
+      document.getElementById("resEditDesc").value = r ? (r.desc || "") : "";
+      document.getElementById("resEditUrl").value = r ? (r.url || "") : "";
+      document.getElementById("resEditTitle").textContent = r ? "Изменить ресурс" : "Новый ресурс";
+      const err = document.getElementById("resEditError");
+      if (err) err.style.display = "none";
+      document.getElementById("resEditOverlay")?.classList.add("open");
+    }
+    document.getElementById("resAddBtn")?.addEventListener("click", () => openResEditor(null));
+    document.getElementById("closeResEditModal")?.addEventListener("click", () => document.getElementById("resEditOverlay")?.classList.remove("open"));
+    document.getElementById("resEditCancelBtn")?.addEventListener("click", () => document.getElementById("resEditOverlay")?.classList.remove("open"));
+    document.getElementById("resEditForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!_edOn()) return;
+      const id = document.getElementById("resEditId").value;
+      const row = {
+        id: id || ("res_" + Date.now().toString(36)),
+        title: document.getElementById("resEditName").value.trim(),
+        desc: document.getElementById("resEditDesc").value.trim(),
+        url: document.getElementById("resEditUrl").value.trim()
+      };
+      const next = resourcesCache.slice();
+      if (id) {
+        const i = next.findIndex(x => x.id === id);
+        if (i >= 0) next[i] = row; else next.push(row);
+      } else next.push(row);
+      const saveBtn = document.getElementById("resEditSaveBtn");
+      const err = document.getElementById("resEditError");
+      try {
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
+        await _saveJson(RESOURCES_PATH, { items: next }, (id ? "Update" : "Add") + " resource");
+        resourcesCache = next;
+        document.getElementById("resEditOverlay")?.classList.remove("open");
+        renderResourcesEditable();
+      } catch (ex) {
+        if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Сохранить"; }
+      }
+    });
+
+    async function loadEditableSections() {
+      const apps = await _loadJson(APPS_PATH);
+      if (apps && Array.isArray(apps.items) && apps.items.length) appsCache = apps.items;
+      renderApps();
+      const st = await _loadJson(STIPENDS_PATH);
+      if (st && (st.cards || st.contact)) stipendsCache = st;
+      renderStipends();
+      const res = await _loadJson(RESOURCES_PATH);
+      if (res && Array.isArray(res.items) && res.items.length) resourcesCache = res.items;
+      renderResourcesEditable();
+    }
+    setTimeout(loadEditableSections, 80);
+
+
     // ===================== СТУДЕНЧЕСКИЕ ОРГАНИЗАЦИИ =====================
     const ORGS_PATH = "data/orgs.json";
     const ORGS_DEFAULTS = [{"id": "org_crimea_rgo", "abbr": "РГО", "title": "Крымское республиканское отделение РГО", "desc": "Молодёжное направление Русского географического общества в Крыму: экспедиции, лекции, краеведческие и научные проекты.", "url": "https://vk.ru/crimea_rgo"}, {"id": "org_rso_crimea", "abbr": "РСО", "title": "Российские студенческие отряды — Крым", "desc": "Студенческие отряды Крыма: трудовые сезоны, сервисные и профильные направления, командная работа.", "url": "https://vk.ru/rso_crimea"}, {"id": "org_rgo_crimea", "abbr": "МРГО", "title": "Молодёжный клуб РГО Крыма", "desc": "Молодёжный клуб при РГО: мероприятия, встречи и проекты для студентов и школьников.", "url": "https://vk.ru/rgo_crimea"}];
