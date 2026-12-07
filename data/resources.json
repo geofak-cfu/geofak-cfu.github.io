@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "id": "res_elib",
+      "title": "eLIBRARY.RU",
+      "desc": "Российская научная электронная библиотека журналов и публикаций.",
+      "url": "https://www.elibrary.ru/"
+    },
+    {
+      "id": "res_cyber",
+      "title": "КиберЛенинка",
+      "desc": "Открытые научные статьи по широкому кругу дисциплин.",
+      "url": "https://cyberleninka.ru/"
+    },
+    {
+      "id": "res_scholar",
+      "title": "Google Scholar",
+      "desc": "Поиск научных работ и цитирований.",
+      "url": "https://scholar.google.com/"
+    },
+    {
+      "id": "res_rsl",
+      "title": "РГБ",
+      "desc": "Российская государственная библиотека — каталоги и сервисы.",
+      "url": "https://www.rsl.ru/"
+    },
+    {
+      "id": "res_neb",
+      "title": "НЭБ",
+      "desc": "Национальная электронная библиотека.",
+      "url": "https://rusneb.ru/"
+    },
+    {
+      "id": "res_openalex",
+      "title": "OpenAlex",
+      "desc": "Открытый каталог научных публикаций и метаданных.",
+      "url": "https://openalex.org/"
+    },
+    {
+      "id": "res_crossref",
+      "title": "Crossref",
+      "desc": "Реестр DOI и библиографических данных.",
+      "url": "https://www.crossref.org/"
+    },
+    {
+      "id": "res_doaj",
+      "title": "DOAJ",
+      "desc": "Каталог журналов открытого доступа.",
+      "url": "https://doaj.org/"
+    },
+    {
+      "id": "res_worldcat",
+      "title": "WorldCat",
+      "desc": "Каталог библиотечных фондов по всему миру.",
+      "url": "https://search.worldcat.org/"
+    },
+    {
+      "id": "res_archive",
+      "title": "Internet Archive",
+      "desc": "Цифровой архив книг и документов (условия доступа различаются).",
+      "url": "https://archive.org/"
+    }
+  ]
+}
