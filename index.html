@@ -1726,6 +1726,11 @@
             <label>Текст кнопки</label><input type="text" id="stipendEditBtnLabel">
             <label style="margin-top:8px;display:block;">Ссылка кнопки</label><input type="text" id="stipendEditBtnUrl">
           </div>
+          <div class="form-group" id="stipendFileWrap">
+            <label>Прикрепить файл (PDF, DOC и т.п.)</label>
+            <input type="file" id="stipendEditFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.zip">
+            <p id="stipendFileCurrent" style="font-size:12px;color:var(--ink-muted);margin-top:6px;"></p>
+          </div>
           <p id="stipendEditError" style="display:none;color:#b91c1c;font-size:13px;"></p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary" id="stipendEditSaveBtn">Сохранить</button>
@@ -1987,6 +1992,30 @@
     window.geofakGhPutFile = (...a) => ghPutFile(...a);
     window.geofakUtf8ToBase64 = (s) => utf8ToBase64(s);
 
+    // Мягкое подтверждение удаления без window.confirm (без «Подтвердите действие…»)
+    const __delArmed = new Map();
+    function armDelete(btn, label) {
+      const id = btn.getAttribute("data-id") || btn.id || Math.random().toString(36);
+      const now = Date.now();
+      const prev = __delArmed.get(id);
+      if (prev && now - prev < 4000) {
+        __delArmed.delete(id);
+        return true; // второе нажатие — удаляем
+      }
+      __delArmed.set(id, now);
+      const old = btn.textContent;
+      btn.textContent = "Ещё раз для удаления";
+      btn.style.color = "#b91c1c";
+      setTimeout(() => {
+        if (__delArmed.get(id)) {
+          __delArmed.delete(id);
+          btn.textContent = old || label || "Удалить";
+        }
+      }, 4000);
+      return false;
+    }
+
+
     let albumsCache = [];
     let activeAlbum = null;
     let editingExistingMedia = [];
@@ -2114,29 +2143,54 @@
     async function ghPutFile(path, contentBase64, message, sha = null) {
       if (!githubToken) throw new Error("Нет GitHub Token");
       const url = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
-      const body = {
-        message,
-        content: contentBase64,
-        branch: REPO.branch
-      };
-      if (sha) body.sha = sha;
-      const res = await fetch(url, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${githubToken}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        const t = await res.text();
-        const err = new Error(`GitHub PUT ${path}: ${res.status} ${t.slice(0, 240)}`);
-        err.status = res.status;
-        err.body = t;
-        throw err;
+      async function attempt(useSha) {
+        const body = {
+          message,
+          content: contentBase64,
+          branch: REPO.branch
+        };
+        if (useSha) body.sha = useSha;
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${githubToken}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const t = await res.text();
+          const err = new Error(`GitHub PUT ${path}: ${res.status} ${t.slice(0, 240)}`);
+          err.status = res.status;
+          err.body = t;
+          throw err;
+        }
+        return await res.json();
       }
-      return await res.json();
+      let currentSha = sha;
+      // до 6 попыток со свежим SHA — против 409
+      let lastErr = null;
+      for (let i = 0; i < 6; i++) {
+        try {
+          if (i > 0 || currentSha === undefined) {
+            try {
+              const file = await ghGetFile(path);
+              currentSha = file && file.sha ? file.sha : null;
+            } catch (_) { currentSha = null; }
+          }
+          return await attempt(currentSha);
+        } catch (err) {
+          lastErr = err;
+          if (err && (err.status === 409 || err.status === 422)) {
+            await new Promise(r => setTimeout(r, 200 + i * 150));
+            currentSha = undefined; // force refresh
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastErr || new Error("GitHub PUT failed");
     }
 
     async function ghDeleteFile(path, sha, message) {
@@ -2340,7 +2394,7 @@
           const id = btn.getAttribute("data-id");
           if (!isEditor) return;
           if (btn.disabled) return;
-          if (!confirm("Удалить этот вопрос?")) return;
+          if (!armDelete(btn, "Удалить")) return;
           const prev = faqCache.slice();
           const next = faqCache.filter(x => x.id !== id);
           // Сразу убираем из списка, чтобы не жать повторно
@@ -2540,7 +2594,7 @@
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           const alb = albumsCache.find(a => a.id === btn.dataset.deleteId);
-          if (!alb || !confirm(`Удалить альбом «${alb.title}»?`)) return;
+          if (!alb) return; if (!armDelete(btn, "Удалить")) return;
           try {
             await deleteAlbum(alb.id);
             await fetchAlbums();
@@ -2959,7 +3013,7 @@
 
     document.getElementById("viewerDeleteAlbumBtn")?.addEventListener("click", async () => {
       if (!activeAlbum || !isEditor) return;
-      if (!confirm(`Удалить альбом «${activeAlbum.title}»?`)) return;
+      const delAlbBtn = document.getElementById("viewerDeleteAlbumBtn"); if (delAlbBtn && !armDelete(delAlbBtn, "Удалить альбом")) return;
       try {
         await deleteAlbum(activeAlbum.id);
         document.getElementById("albumViewerOverlay")?.classList.remove("open");
@@ -3386,7 +3440,7 @@
         grid.querySelectorAll(".lib-del-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             if (!isEditor) return;
-            if (!confirm("Удалить источник из каталога?")) return;
+            if (!armDelete(btn, "Удалить")) return;
             const id = btn.getAttribute("data-id");
             const prev = items.slice();
             items = items.filter(x => x.id !== id);
@@ -4072,7 +4126,7 @@
       grid.querySelectorAll(".app-edit-btn").forEach(btn => btn.addEventListener("click", () => openAppEditor(btn.dataset.id)));
       grid.querySelectorAll(".app-del-btn").forEach(btn => btn.addEventListener("click", async () => {
         if (!_edOn()) return;
-        if (!confirm("Удалить карточку?")) return;
+        if (!armDelete(btn, "Удалить")) return;
         const id = btn.dataset.id;
         const prev = appsCache.slice();
         appsCache = appsCache.filter(x => x.id !== id);
@@ -4160,6 +4214,7 @@
           <h3>${_esc(c.title)}</h3>
           <p>${_esc(c.text)}</p>
           ${(c.bullets && c.bullets.length) ? `<ul>${c.bullets.map(b => `<li>${_esc(b)}</li>`).join("")}</ul>` : ""}
+          ${c.fileUrl ? `<p style="margin-top:10px;"><a class="btn btn-outline btn-sm" href="${_esc(c.fileUrl)}" target="_blank" rel="noopener">${_esc(c.fileName || "Скачать файл")}</a></p>` : ""}
           <div class="st-edit-actions${ed ? " open" : ""}">
             <button type="button" class="btn btn-outline st-edit-btn" data-id="${_esc(c.id)}">Изменить</button>
             <button type="button" class="btn btn-outline st-del-btn" data-id="${_esc(c.id)}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
@@ -4178,7 +4233,7 @@
       root.querySelectorAll(".st-edit-btn").forEach(btn => btn.addEventListener("click", () => openStipendEditor(btn.dataset.id, "card")));
       root.querySelectorAll(".st-del-btn").forEach(btn => btn.addEventListener("click", async () => {
         if (!_edOn()) return;
-        if (!confirm("Удалить блок?")) return;
+        if (!armDelete(btn, "Удалить")) return;
         const id = btn.dataset.id;
         const prev = JSON.parse(JSON.stringify(stipendsCache));
         stipendsCache.cards = (stipendsCache.cards || []).filter(x => x.id !== id);
@@ -4193,6 +4248,10 @@
       document.getElementById("stipendEditMode").value = mode || "card";
       const bulletsWrap = document.getElementById("stipendBulletsWrap");
       const btnWrap = document.getElementById("stipendBtnWrap");
+      const fileWrap = document.getElementById("stipendFileWrap");
+      const fileInput = document.getElementById("stipendEditFile");
+      const fileCur = document.getElementById("stipendFileCurrent");
+      if (fileInput) fileInput.value = "";
       if (mode === "contact") {
         const ct = stipendsCache.contact || {};
         document.getElementById("stipendEditId").value = "contact";
@@ -4203,6 +4262,7 @@
         document.getElementById("stipendEditBtnUrl").value = ct.btnUrl || "";
         if (bulletsWrap) bulletsWrap.style.display = "none";
         if (btnWrap) btnWrap.style.display = "block";
+        if (fileWrap) fileWrap.style.display = "none";
         document.getElementById("stipendEditTitle").textContent = "Контакт по стипендиям";
       } else {
         const c = id ? (stipendsCache.cards || []).find(x => x.id === id) : null;
@@ -4212,6 +4272,12 @@
         document.getElementById("stipendEditBullets").value = c && c.bullets ? c.bullets.join("\n") : "";
         if (bulletsWrap) bulletsWrap.style.display = "block";
         if (btnWrap) btnWrap.style.display = "none";
+        if (fileWrap) fileWrap.style.display = "block";
+        if (fileCur) {
+          fileCur.innerHTML = c && c.fileUrl
+            ? (`Сейчас: <a href="${c.fileUrl}" target="_blank" rel="noopener">${c.fileName || "файл"}</a>`)
+            : "Файл не прикреплён";
+        }
         document.getElementById("stipendEditTitle").textContent = c ? "Изменить блок" : "Новый блок";
       }
       const err = document.getElementById("stipendEditError");
@@ -4229,6 +4295,7 @@
       const saveBtn = document.getElementById("stipendEditSaveBtn");
       const err = document.getElementById("stipendEditError");
       const next = JSON.parse(JSON.stringify(stipendsCache));
+      try {
       if (mode === "contact") {
         next.contact = {
           title: document.getElementById("stipendEditName").value.trim(),
@@ -4237,20 +4304,40 @@
           btnUrl: document.getElementById("stipendEditBtnUrl").value.trim()
         };
       } else {
-        const id = document.getElementById("stipendEditId").value;
+        const id = document.getElementById("stipendEditId").value || ("st_" + Date.now().toString(36));
+        const prevCard = (stipendsCache.cards || []).find(x => x.id === id) || {};
         const row = {
-          id: id || ("st_" + Date.now().toString(36)),
+          id,
           title: document.getElementById("stipendEditName").value.trim(),
           text: document.getElementById("stipendEditText").value.trim(),
-          bullets: document.getElementById("stipendEditBullets").value.split("\n").map(s => s.trim()).filter(Boolean)
+          bullets: document.getElementById("stipendEditBullets").value.split("\n").map(s => s.trim()).filter(Boolean),
+          fileUrl: prevCard.fileUrl || "",
+          fileName: prevCard.fileName || ""
         };
+        const fileInput = document.getElementById("stipendEditFile");
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if (file) {
+          if (file.size > 15 * 1024 * 1024) throw new Error("Файл больше 15 МБ");
+          const safeName = file.name.replace(/[^a-zA-Z0-9._\-а-яА-ЯёЁ]+/g, "_");
+          const remotePath = "media/stipends/" + id + "_" + Date.now().toString(36) + "_" + safeName;
+          let b64;
+          if (typeof blobToRawBase64 === "function") b64 = await blobToRawBase64(file);
+          else {
+            b64 = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(String(r.result).split(",")[1] || "");
+              r.onerror = reject;
+              r.readAsDataURL(file);
+            });
+          }
+          await ghPutFile(remotePath, b64, "Stipend file: " + safeName, null);
+          row.fileUrl = remotePath;
+          row.fileName = file.name;
+        }
         next.cards = next.cards || [];
-        if (id) {
-          const i = next.cards.findIndex(x => x.id === id);
-          if (i >= 0) next.cards[i] = row; else next.cards.push(row);
-        } else next.cards.push(row);
+        const i = next.cards.findIndex(x => x.id === id);
+        if (i >= 0) next.cards[i] = row; else next.cards.push(row);
       }
-      try {
         if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
         await _saveJson(STIPENDS_PATH, next, "Update stipends");
         stipendsCache = next;
@@ -4282,7 +4369,7 @@
       box.querySelectorAll(".res-edit-btn").forEach(btn => btn.addEventListener("click", () => openResEditor(btn.dataset.id)));
       box.querySelectorAll(".res-del-btn").forEach(btn => btn.addEventListener("click", async () => {
         if (!_edOn()) return;
-        if (!confirm("Удалить ресурс?")) return;
+        if (!armDelete(btn, "Удалить")) return;
         const id = btn.dataset.id;
         const prev = resourcesCache.slice();
         resourcesCache = resourcesCache.filter(x => x.id !== id);
@@ -4455,7 +4542,7 @@
       grid.querySelectorAll(".org-del-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
           if (!_orgIsEd()) return;
-          if (!confirm("Удалить карточку организации?")) return;
+          if (!armDelete(btn, "Удалить")) return;
           const id = btn.getAttribute("data-id");
           const prev = orgsCache.slice();
           orgsCache = orgsCache.filter(x => x.id !== id);
@@ -4666,7 +4753,7 @@
         list.querySelectorAll(".ev-edit").forEach(btn => btn.addEventListener("click", () => openEventEditor(btn.getAttribute("data-id"))));
         list.querySelectorAll(".ev-del").forEach(btn => btn.addEventListener("click", async () => {
           if (!_isEd()) return;
-          if (!confirm("Удалить событие?")) return;
+          if (!armDelete(btn, "Удалить")) return;
           const id = btn.getAttribute("data-id");
           const prev = EVENTS.slice();
           EVENTS = EVENTS.filter(x => x.id !== id);
