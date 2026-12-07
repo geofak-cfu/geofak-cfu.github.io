@@ -943,6 +943,13 @@
     .cal-event-card .ev-actions.open, .lib-card .lib-actions.open { display: flex; }
     .cal-event-card .ev-actions .btn, .lib-card .lib-actions .btn { padding: 6px 12px; font-size: 12px; }
 
+  
+    .orgs-editor-bar { display: none; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .orgs-editor-bar.open { display: flex; }
+    .org-card .org-actions { display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .org-card .org-actions.open { display: flex; }
+    .org-card .org-actions .btn { padding: 6px 12px; font-size: 12px; }
+
   </style>
 </head>
 <body>
@@ -1128,7 +1135,14 @@
   padding-top: 35px !important;
   padding-bottom: 35px !important;
 }
-</style>
+
+    .orgs-editor-bar { display: none; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .orgs-editor-bar.open { display: flex; }
+    .org-card .org-actions { display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .org-card .org-actions.open { display: flex; }
+    .org-card .org-actions .btn { padding: 6px 12px; font-size: 12px; }
+
+  </style>
 </section>
 
     </div>
@@ -1360,45 +1374,16 @@
       <div class="section-collapse-body" id="collapse-orgs">
         <div class="section-collapse-inner">
 
-      <div class="orgs-grid">
-        <article class="org-card">
-          <div class="org-logo" aria-hidden="true">СС</div>
-          <h3>Студенческий совет</h3>
-          <p>Представляет интересы студентов факультета, помогает с инициативами и связью с деканатом.</p>
-          <a class="btn btn-outline btn-sm" href="https://vk.com/" target="_blank" rel="noopener">Сообщество ВК</a>
-        </article>
-        <article class="org-card">
-          <div class="org-logo" aria-hidden="true">РГО</div>
-          <h3>Отделение РГО</h3>
-          <p>Экспедиции, лекции, краеведческие проекты и конкурсы Русского географического общества.</p>
-          <a class="btn btn-outline btn-sm" href="https://vk.com/" target="_blank" rel="noopener">Сообщество ВК</a>
-        </article>
-        <article class="org-card">
-          <div class="org-logo" aria-hidden="true">РСО</div>
-          <h3>Студенческие отряды</h3>
-          <p>Трудовые сезоны, сервисные и профильные отряды, опыт работы в команде.</p>
-          <a class="btn btn-outline btn-sm" href="https://vk.com/" target="_blank" rel="noopener">Сообщество ВК</a>
-        </article>
-        <article class="org-card">
-          <div class="org-logo" aria-hidden="true">ВЛ</div>
-          <h3>Волонтёрский актив</h3>
-          <p>Помощь на Днях открытых дверей, конференциях и мероприятиях факультета.</p>
-          <a class="btn btn-outline btn-sm" href="https://vk.com/" target="_blank" rel="noopener">Сообщество ВК</a>
-        </article>
-        <article class="org-card">
-          <div class="org-logo" aria-hidden="true">МД</div>
-          <h3>Медиацентр</h3>
-          <p>Фото, видео и тексты о жизни геофака — для соцсетей и раздела «Жизнь ГЕОФАКА».</p>
-          <a class="btn btn-outline btn-sm" href="https://vk.com/" target="_blank" rel="noopener">Сообщество ВК</a>
-        </article>
-        <article class="org-card">
-          <div class="org-logo" aria-hidden="true">НТ</div>
-          <h3>Научное товарищество</h3>
-          <p>Кружки, конференции, помощь с первыми публикациями и докладами.</p>
-          <a class="btn btn-outline btn-sm" href="https://vk.com/" target="_blank" rel="noopener">Сообщество ВК</a>
-        </article>
+      
+      <p style="color:var(--ink-muted);font-size:14px;margin-bottom:16px;max-width:640px;">Молодёжные организации при факультете и партнёрские объединения. Ссылки ведут на официальные сообщества ВКонтакте.</p>
+      <div class="orgs-editor-bar" id="orgsEditorBar">
+        <button type="button" class="btn btn-primary btn-sm" id="orgAddBtn">+ Добавить организацию</button>
+        <span style="font-size:12px;color:var(--ink-muted);">Редактор: карточки сохраняются на сайт</span>
       </div>
-    </div>
+      <div class="orgs-grid" id="orgsGrid">
+        <p style="color:var(--ink-muted);grid-column:1/-1;">Загрузка…</p>
+      </div>
+
   
         </div>
       </div>
@@ -1727,6 +1712,42 @@
 
   
   
+  
+  <div class="modal-overlay" id="orgEditOverlay">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:520px;width:calc(100vw - 32px);">
+      <div class="modal-header">
+        <h3 id="orgEditTitle">Организация</h3>
+        <button type="button" class="modal-close" id="closeOrgEditModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="orgEditForm">
+          <input type="hidden" id="orgEditId" value="">
+          <div class="form-group">
+            <label for="orgEditAbbr">Аббревиатура (2–4 буквы)</label>
+            <input type="text" id="orgEditAbbr" maxlength="6" placeholder="РГО" required>
+          </div>
+          <div class="form-group">
+            <label for="orgEditName">Название</label>
+            <input type="text" id="orgEditName" maxlength="200" required>
+          </div>
+          <div class="form-group">
+            <label for="orgEditDesc">Краткое описание</label>
+            <textarea id="orgEditDesc" style="min-height:90px;" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="orgEditUrl">Ссылка (ВК или сайт)</label>
+            <input type="url" id="orgEditUrl" placeholder="https://vk.ru/..." required>
+          </div>
+          <p id="orgEditError" style="display:none;color:#b91c1c;font-size:13px;margin-bottom:10px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="orgEditSaveBtn">Сохранить</button>
+            <button type="button" class="btn btn-outline" id="orgEditCancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="eventEditOverlay">
     <div class="modal" role="dialog" aria-modal="true" style="max-width:520px;width:calc(100vw - 32px);">
       <div class="modal-header">
@@ -1949,6 +1970,10 @@
       const libBar = document.getElementById("libEditorBar");
       if (libBar) libBar.classList.toggle("open", !!isEditor);
       document.querySelectorAll(".lib-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+      const orgsBar = document.getElementById("orgsEditorBar");
+      if (orgsBar) orgsBar.classList.toggle("open", !!isEditor);
+      document.querySelectorAll(".org-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+
     }
 
     updateEditorUI();
@@ -3897,6 +3922,177 @@
 
     
     
+    
+    // ===================== СТУДЕНЧЕСКИЕ ОРГАНИЗАЦИИ =====================
+    const ORGS_PATH = "data/orgs.json";
+    const ORGS_DEFAULTS = [{"id": "org_crimea_rgo", "abbr": "РГО", "title": "Крымское республиканское отделение РГО", "desc": "Молодёжное направление Русского географического общества в Крыму: экспедиции, лекции, краеведческие и научные проекты.", "url": "https://vk.ru/crimea_rgo"}, {"id": "org_rso_crimea", "abbr": "РСО", "title": "Российские студенческие отряды — Крым", "desc": "Студенческие отряды Крыма: трудовые сезоны, сервисные и профильные направления, командная работа.", "url": "https://vk.ru/rso_crimea"}, {"id": "org_rgo_crimea", "abbr": "МРГО", "title": "Молодёжный клуб РГО Крыма", "desc": "Молодёжный клуб при РГО: мероприятия, встречи и проекты для студентов и школьников.", "url": "https://vk.ru/rgo_crimea"}];
+    let orgsCache = ORGS_DEFAULTS.slice();
+    let orgsFileSha = null;
+
+    function _orgIsEd() {
+      if (typeof isEditor !== "undefined") return !!isEditor;
+      if (typeof window.geofakIsEditor === "function") return !!window.geofakIsEditor();
+      return sessionStorage.getItem("geofak_editor") === "1";
+    }
+    function _orgEsc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    async function loadOrgs() {
+      const bust = Date.now();
+      let data = null;
+      try {
+        const res = await fetch(`${location.origin}/data/orgs.json?t=${bust}`, { cache: "no-store" });
+        if (res.ok) data = await res.json();
+      } catch (_) {}
+      if (!data) {
+        try {
+          const R = (typeof REPO !== "undefined") ? REPO : { owner: "geofak-cfu", repo: "geofak-cfu.github.io", branch: "main" };
+          const raw = `https://raw.githubusercontent.com/${R.owner}/${R.repo}/${R.branch}/data/orgs.json?t=${bust}`;
+          const res2 = await fetch(raw, { cache: "no-store" });
+          if (res2.ok) data = await res2.json();
+        } catch (_) {}
+      }
+      if (_orgIsEd() && typeof ghGetFile === "function") {
+        try {
+          const file = await ghGetFile(ORGS_PATH);
+          if (file) orgsFileSha = file.sha;
+        } catch (_) {}
+      }
+      orgsCache = Array.isArray(data?.items) && data.items.length ? data.items : ORGS_DEFAULTS.slice();
+      renderOrgs();
+    }
+
+    async function saveOrgs(items, message) {
+      if (typeof ghPutFile !== "function" || typeof utf8ToBase64 !== "function") {
+        throw new Error("Нет доступа к сохранению (войдите как редактор)");
+      }
+      const payload = JSON.stringify({ items }, null, 2);
+      const content = utf8ToBase64(payload);
+      let lastErr = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        let sha = null;
+        try {
+          const file = await ghGetFile(ORGS_PATH);
+          sha = file && file.sha ? file.sha : null;
+        } catch (_) { sha = null; }
+        orgsFileSha = sha;
+        try {
+          const res = await ghPutFile(ORGS_PATH, content, message, sha);
+          orgsFileSha = res?.content?.sha || sha;
+          return;
+        } catch (err) {
+          lastErr = err;
+          if (err && (err.status === 409 || err.status === 422)) {
+            await new Promise(r => setTimeout(r, 250 + attempt * 200));
+            continue;
+          }
+          break;
+        }
+      }
+      throw lastErr || new Error("Не удалось сохранить организации");
+    }
+
+    function renderOrgs() {
+      const grid = document.getElementById("orgsGrid");
+      if (!grid) return;
+      const ed = _orgIsEd();
+      if (!orgsCache.length) {
+        grid.innerHTML = `<p style="color:var(--ink-muted);grid-column:1/-1;">Пока нет организаций.${ed ? " Нажмите «Добавить»." : ""}</p>`;
+        if (typeof updateEditorUI === "function") updateEditorUI();
+        return;
+      }
+      grid.innerHTML = orgsCache.map(o => `
+        <article class="org-card" data-id="${_orgEsc(o.id)}">
+          <div class="org-logo" aria-hidden="true">${_orgEsc(o.abbr || "?")}</div>
+          <h3>${_orgEsc(o.title)}</h3>
+          <p>${_orgEsc(o.desc)}</p>
+          ${o.url ? `<a class="btn btn-outline btn-sm" href="${_orgEsc(o.url)}" target="_blank" rel="noopener">Сообщество ВК</a>` : ""}
+          <div class="org-actions${ed ? " open" : ""}">
+            <button type="button" class="btn btn-outline org-edit-btn" data-id="${_orgEsc(o.id)}">Изменить</button>
+            <button type="button" class="btn btn-outline org-del-btn" data-id="${_orgEsc(o.id)}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
+          </div>
+        </article>
+      `).join("");
+      grid.querySelectorAll(".org-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => openOrgEditor(btn.getAttribute("data-id")));
+      });
+      grid.querySelectorAll(".org-del-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!_orgIsEd()) return;
+          if (!confirm("Удалить карточку организации?")) return;
+          const id = btn.getAttribute("data-id");
+          const prev = orgsCache.slice();
+          orgsCache = orgsCache.filter(x => x.id !== id);
+          renderOrgs();
+          try { await saveOrgs(orgsCache, "Delete org " + id); }
+          catch (err) {
+            orgsCache = prev; renderOrgs();
+            alert("Не удалось удалить: " + (err.message || err));
+          }
+        });
+      });
+      if (typeof updateEditorUI === "function") updateEditorUI();
+    }
+
+    function openOrgEditor(id) {
+      if (!_orgIsEd()) return;
+      const item = id ? orgsCache.find(x => x.id === id) : null;
+      document.getElementById("orgEditId").value = item ? item.id : "";
+      document.getElementById("orgEditAbbr").value = item ? (item.abbr || "") : "";
+      document.getElementById("orgEditName").value = item ? (item.title || "") : "";
+      document.getElementById("orgEditDesc").value = item ? (item.desc || "") : "";
+      document.getElementById("orgEditUrl").value = item ? (item.url || "") : "";
+      document.getElementById("orgEditTitle").textContent = item ? "Изменить организацию" : "Новая организация";
+      const err = document.getElementById("orgEditError");
+      if (err) { err.style.display = "none"; err.textContent = ""; }
+      document.getElementById("orgEditOverlay")?.classList.add("open");
+    }
+
+    document.getElementById("orgAddBtn")?.addEventListener("click", () => openOrgEditor(null));
+    document.getElementById("closeOrgEditModal")?.addEventListener("click", () => document.getElementById("orgEditOverlay")?.classList.remove("open"));
+    document.getElementById("orgEditCancelBtn")?.addEventListener("click", () => document.getElementById("orgEditOverlay")?.classList.remove("open"));
+    document.getElementById("orgEditForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!_orgIsEd()) return;
+      const id = document.getElementById("orgEditId").value;
+      const abbr = document.getElementById("orgEditAbbr").value.trim();
+      const title = document.getElementById("orgEditName").value.trim();
+      const desc = document.getElementById("orgEditDesc").value.trim();
+      const url = document.getElementById("orgEditUrl").value.trim();
+      const err = document.getElementById("orgEditError");
+      const saveBtn = document.getElementById("orgEditSaveBtn");
+      if (!abbr || !title || !desc || !url) return;
+      const row = { id: id || ("org_" + Date.now().toString(36)), abbr, title, desc, url };
+      const next = orgsCache.slice();
+      if (id) {
+        const idx = next.findIndex(x => x.id === id);
+        if (idx >= 0) next[idx] = row; else next.push(row);
+      } else next.push(row);
+      try {
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
+        await saveOrgs(next, (id ? "Update" : "Add") + " org: " + title.slice(0, 40));
+        orgsCache = next;
+        document.getElementById("orgEditOverlay")?.classList.remove("open");
+        renderOrgs();
+      } catch (ex) {
+        if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Сохранить"; }
+      }
+    });
+
+    // загрузка после объявления GitHub helpers — отложенный старт
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        // подождать объявления ghGetFile
+        setTimeout(loadOrgs, 50);
+      });
+    } else {
+      setTimeout(loadOrgs, 50);
+    }
+
+
     // ===== Календарь событий (данные + редактор) =====
     (function () {
       const grid = document.getElementById("calGrid");
