@@ -37,12 +37,6 @@
       "url": "https://openalex.org/"
     },
     {
-      "id": "res_crossref",
-      "title": "Crossref",
-      "desc": "Реестр DOI и библиографических данных.",
-      "url": "https://www.crossref.org/"
-    },
-    {
       "id": "res_doaj",
       "title": "DOAJ",
       "desc": "Каталог журналов открытого доступа.",
