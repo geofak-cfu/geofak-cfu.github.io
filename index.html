@@ -979,6 +979,72 @@
     .lang-switch button:not(.active):hover { color: var(--accent); background: var(--accent-soft); }
     [data-lang] { /* shown/hidden by JS */ }
 
+  
+    /* Объявления деканата — лаконично */
+    .announces-section { padding: 36px 0 28px !important; border-bottom: 1px solid var(--line); }
+    .announces-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .announces-head h2 {
+      font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0;
+    }
+    .announces-kicker {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px;
+    }
+    .announces-list {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .announce-item {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 12px 16px;
+      align-items: start;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .announce-item:last-child { border-bottom: none; }
+    .announce-item.is-pin {
+      background: var(--accent-soft);
+    }
+    .announce-date {
+      font-size: 12px; font-weight: 700; color: var(--ink-muted);
+      font-variant-numeric: tabular-nums; padding-top: 2px;
+    }
+    .announce-body { min-width: 0; }
+    .announce-title {
+      font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35;
+      margin: 0 0 2px;
+    }
+    .announce-text {
+      font-size: 13px; color: var(--ink-muted); line-height: 1.45; margin: 0;
+    }
+    .announce-pin-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); margin-right: 6px; vertical-align: middle;
+    }
+    .announce-actions {
+      display: none; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .announce-actions.open { display: flex; }
+    .announce-actions .btn { padding: 5px 10px; font-size: 11px; }
+    .announces-editor-bar {
+      display: none; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px;
+    }
+    .announces-editor-bar.open { display: flex; }
+    .announces-empty {
+      padding: 16px; font-size: 13px; color: var(--ink-muted);
+    }
+    @media (max-width: 560px) {
+      .announce-item { grid-template-columns: 64px 1fr; }
+      .announce-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+
   </style>
 <script>
     // заглушка до полной инициализации — чтобы onclick не был пустым
@@ -1035,6 +1101,7 @@
           </button>
           <div class="nav-dropdown" role="menu">
             <span class="nav-drop-hint" data-i18n="nav_hint_life">Сервисы и жизнь</span>
+            <a href="#announces" role="menuitem" data-i18n="nav_ann">Объявления</a>
             <a href="#life" role="menuitem" data-i18n="nav_life">Жизнь геофака</a>
             <a href="#applications" role="menuitem" data-i18n="nav_docs">Документы и заявления</a>
             <a href="#stipends" role="menuitem" data-i18n="nav_stipend">Стипендия</a>
@@ -1081,6 +1148,7 @@
     </div>
     <div class="mobile-menu-group">
       <div class="mobile-menu-group-title" data-i18n="nav_more">Другое</div>
+      <a href="#announces" class="mobile-link" data-i18n="nav_ann">Объявления</a>
       <a href="#life" class="mobile-link" data-i18n="nav_life">Жизнь геофака</a>
       <a href="#applications" class="mobile-link" data-i18n="nav_docs">Документы и заявления</a>
       <a href="#stipends" class="mobile-link" data-i18n="nav_stipend">Стипендия</a>
@@ -1296,6 +1364,25 @@
         </div>
       </div>
     </section>
+
+<section class="announces-section" id="announces">
+  <div class="container">
+    <div class="announces-head">
+      <div>
+        <div class="announces-kicker" data-i18n="ann_kicker">Деканат</div>
+        <h2 data-i18n="ann_title">Объявления</h2>
+      </div>
+    </div>
+    <div class="announces-editor-bar" id="annEditorBar">
+      <button type="button" class="btn btn-primary btn-sm" id="annAddBtn" data-i18n="ann_add">+ Объявление</button>
+      <span style="font-size:12px;color:var(--ink-muted);" data-i18n="ann_editor_hint">Короткий текст, виден всем на сайте</span>
+    </div>
+    <div class="announces-list" id="announcesList">
+      <div class="announces-empty" data-i18n="ann_loading">Загрузка…</div>
+    </div>
+  </div>
+</section>
+
 <section class="news-section" id="news">
     <div class="container">
       <div class="section-header"><span class="section-kicker">Новости</span><h2 data-i18n="sec_news_h">Новости факультета</h2><p data-i18n="news_desc">Актуальные события — автоматически из официального сообщества ВКонтакте</p></div>
@@ -1787,6 +1874,42 @@
   
   
   
+  
+  <div class="modal-overlay" id="annEditOverlay">
+    <div class="modal" style="max-width:520px;width:calc(100vw - 32px);">
+      <div class="modal-header">
+        <h3 id="annEditTitle">Объявление</h3>
+        <button type="button" class="modal-close" id="closeAnnEditModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="annEditForm">
+          <input type="hidden" id="annEditId" value="">
+          <div class="form-group">
+            <label for="annEditDate">Дата</label>
+            <input type="date" id="annEditDate" required>
+          </div>
+          <div class="form-group">
+            <label for="annEditName">Заголовок (коротко)</label>
+            <input type="text" id="annEditName" maxlength="120" required placeholder="Например: Приём документов на матпомощь">
+          </div>
+          <div class="form-group">
+            <label for="annEditText">Текст (по желанию)</label>
+            <textarea id="annEditText" style="min-height:80px;" maxlength="500" placeholder="Одна–две фразы. Без воды."></textarea>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="annEditPin" style="width:auto;">
+            <label for="annEditPin" style="margin:0;">Закрепить сверху</label>
+          </div>
+          <p id="annEditError" style="display:none;color:#b91c1c;font-size:13px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="annEditSaveBtn">Сохранить</button>
+            <button type="button" class="btn btn-outline" id="annEditCancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="appEditOverlay">
     <div class="modal" style="max-width:640px;width:calc(100vw - 32px);">
       <div class="modal-header"><h3 id="appEditTitle">Карточка документа</h3>
@@ -2147,6 +2270,9 @@
       const orgsBar = document.getElementById("orgsEditorBar");
       if (orgsBar) orgsBar.classList.toggle("open", !!isEditor);
       document.querySelectorAll(".org-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+      const annBar = document.getElementById("annEditorBar");
+      if (annBar) annBar.classList.toggle("open", !!isEditor);
+      document.querySelectorAll(".announce-actions").forEach(el => el.classList.toggle("open", !!isEditor));
       const appsBar = document.getElementById("appsEditorBar");
       if (appsBar) appsBar.classList.toggle("open", !!isEditor);
       document.querySelectorAll(".app-edit-actions").forEach(el => el.classList.toggle("open", !!isEditor));
@@ -4138,6 +4264,146 @@
     
     
     // ===================== РЕДАКТОР: ДОКУМЕНТЫ / СТИПЕНДИИ / РЕСУРСЫ =====================
+    
+    // ===================== ОБЪЯВЛЕНИЯ ДЕКАНАТА =====================
+    const ANN_PATH = "data/announcements.json";
+    const ANN_DEFAULTS = [{"id": "ann_demo1", "date": "2026-01-19", "title": "Приём документов на материальную поддержку", "text": "По новому положению приём открывается с 19 января. Подробности — в разделе «Документы».", "pin": true}, {"id": "ann_demo2", "date": "2026-01-12", "title": "Справки об обучении", "text": "Оформление через форму на сайте, готовность около 3 рабочих дней, выдача в ауд. 436.", "pin": false}];
+    let annCache = ANN_DEFAULTS.slice();
+
+    function _annEd() {
+      if (typeof isEditor !== "undefined") return !!isEditor;
+      if (typeof window.geofakIsEditor === "function") return !!window.geofakIsEditor();
+      return sessionStorage.getItem("geofak_editor") === "1";
+    }
+    function _annEsc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function _annFmtDate(iso) {
+      if (!iso) return "";
+      const p = String(iso).split("-");
+      if (p.length !== 3) return iso;
+      return p[2] + "." + p[1];
+    }
+    function _annSorted() {
+      return annCache.slice().sort((a, b) => {
+        if (!!b.pin - !!a.pin) return (!!b.pin - !!a.pin);
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+    }
+
+    function renderAnnounces() {
+      const box = document.getElementById("announcesList");
+      if (!box) return;
+      const ed = _annEd();
+      const list = _annSorted();
+      if (!list.length) {
+        const empty = (typeof geofakT === "function") ? geofakT("ann_empty") : "Пока нет объявлений";
+        box.innerHTML = `<div class="announces-empty">${_annEsc(empty)}</div>`;
+        if (typeof updateEditorUI === "function") updateEditorUI();
+        return;
+      }
+      box.innerHTML = list.map(a => `
+        <article class="announce-item${a.pin ? " is-pin" : ""}" data-id="${_annEsc(a.id)}">
+          <div class="announce-date">${_annEsc(_annFmtDate(a.date))}</div>
+          <div class="announce-body">
+            <h3 class="announce-title">${a.pin ? '<span class="announce-pin-dot" title="Закреплено"></span>' : ""}${_annEsc(a.title)}</h3>
+            ${a.text ? `<p class="announce-text">${_annEsc(a.text)}</p>` : ""}
+          </div>
+          <div class="announce-actions${ed ? " open" : ""}">
+            <button type="button" class="btn btn-outline ann-edit-btn" data-id="${_annEsc(a.id)}">Изменить</button>
+            <button type="button" class="btn btn-outline ann-del-btn" data-id="${_annEsc(a.id)}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
+          </div>
+        </article>
+      `).join("");
+      box.querySelectorAll(".ann-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => openAnnEditor(btn.getAttribute("data-id")));
+      });
+      box.querySelectorAll(".ann-del-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!_annEd()) return;
+          if (typeof armDelete === "function" && !armDelete(btn, "Удалить")) return;
+          const id = btn.getAttribute("data-id");
+          const prev = annCache.slice();
+          annCache = annCache.filter(x => x.id !== id);
+          renderAnnounces();
+          try {
+            if (typeof _saveJson === "function") await _saveJson(ANN_PATH, { items: annCache }, "Delete announcement " + id);
+            else throw new Error("Нет сохранения");
+          } catch (e) {
+            annCache = prev; renderAnnounces();
+            console.error(e);
+          }
+        });
+      });
+      if (typeof updateEditorUI === "function") updateEditorUI();
+    }
+
+    function openAnnEditor(id) {
+      if (!_annEd()) return;
+      const item = id ? annCache.find(x => x.id === id) : null;
+      const today = new Date();
+      const iso = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+      document.getElementById("annEditId").value = item ? item.id : "";
+      document.getElementById("annEditDate").value = item ? (item.date || iso) : iso;
+      document.getElementById("annEditName").value = item ? (item.title || "") : "";
+      document.getElementById("annEditText").value = item ? (item.text || "") : "";
+      document.getElementById("annEditPin").checked = !!(item && item.pin);
+      document.getElementById("annEditTitle").textContent = item ? "Изменить объявление" : "Новое объявление";
+      const err = document.getElementById("annEditError");
+      if (err) { err.style.display = "none"; err.textContent = ""; }
+      document.getElementById("annEditOverlay")?.classList.add("open");
+    }
+
+    document.getElementById("annAddBtn")?.addEventListener("click", () => openAnnEditor(null));
+    document.getElementById("closeAnnEditModal")?.addEventListener("click", () => document.getElementById("annEditOverlay")?.classList.remove("open"));
+    document.getElementById("annEditCancelBtn")?.addEventListener("click", () => document.getElementById("annEditOverlay")?.classList.remove("open"));
+    document.getElementById("annEditForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!_annEd()) return;
+      const id = document.getElementById("annEditId").value;
+      const row = {
+        id: id || ("ann_" + Date.now().toString(36)),
+        date: document.getElementById("annEditDate").value,
+        title: document.getElementById("annEditName").value.trim(),
+        text: document.getElementById("annEditText").value.trim(),
+        pin: !!document.getElementById("annEditPin").checked
+      };
+      if (!row.title || !row.date) return;
+      const next = annCache.slice();
+      if (id) {
+        const i = next.findIndex(x => x.id === id);
+        if (i >= 0) next[i] = row; else next.push(row);
+      } else next.push(row);
+      const saveBtn = document.getElementById("annEditSaveBtn");
+      const err = document.getElementById("annEditError");
+      try {
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
+        if (typeof _saveJson !== "function") throw new Error("Войдите как редактор");
+        await _saveJson(ANN_PATH, { items: next }, (id ? "Update" : "Add") + " announcement");
+        annCache = next;
+        document.getElementById("annEditOverlay")?.classList.remove("open");
+        renderAnnounces();
+      } catch (ex) {
+        if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Сохранить"; }
+      }
+    });
+
+    async function loadAnnounces() {
+      try { renderAnnounces(); } catch (_) {}
+      try {
+        if (typeof _loadJson !== "function") return;
+        const data = await _loadJson(ANN_PATH);
+        if (data && Array.isArray(data.items)) {
+          annCache = data.items;
+          renderAnnounces();
+        }
+      } catch (e) { console.error(e); }
+    }
+    setTimeout(loadAnnounces, 60);
+
+
     const APPS_PATH = "data/applications.json";
     const STIPENDS_PATH = "data/stipends.json";
     const RESOURCES_PATH = "data/resources.json";
@@ -5308,6 +5574,13 @@
         btn_add_resource: "+ Добавить ресурс", btn_editor_login: "Вход для редакторов",
         
         
+        ann_kicker: "Деканат",
+        ann_title: "Объявления",
+        ann_add: "+ Объявление",
+        ann_editor_hint: "Короткий текст, виден всем на сайте",
+        ann_loading: "Загрузка…",
+        ann_empty: "Пока нет объявлений",
+        nav_ann: "Объявления",
         uni_line: "ФГАОУ ВО \"КФУ имени В.И. Вернадского\"",
         filter_all: "Все",
         filter_socio: "Кафедра социально-экономической географии им. Н.В. Багрова",
@@ -5368,6 +5641,13 @@
         btn_add_resource: "+ Add resource", btn_editor_login: "Editor login",
         
         
+        ann_kicker: "Dean's office",
+        ann_title: "Announcements",
+        ann_add: "+ Announcement",
+        ann_editor_hint: "Short notice visible to everyone",
+        ann_loading: "Loading…",
+        ann_empty: "No announcements yet",
+        nav_ann: "Announcements",
         uni_line: "V.I. Vernadsky Crimean Federal University",
         filter_all: "All",
         filter_socio: "Dept. of Socio-Economic Geography (N.V. Bagrov)",
@@ -5454,6 +5734,7 @@
         try { if (typeof renderApps === "function") renderApps(); } catch(_){}
         try { if (typeof renderStipends === "function") renderStipends(); } catch(_){}
         try { if (typeof renderOrgs === "function") renderOrgs(); } catch(_){}
+        try { if (typeof renderAnnounces === "function") renderAnnounces(); } catch(_){}
         try { if (typeof renderResourcesEditable === "function") renderResourcesEditable(); } catch(_){}
         try { if (typeof window.geofakRefreshCalendar === "function") window.geofakRefreshCalendar(); } catch(_){}
         try { document.dispatchEvent(new CustomEvent("geofak:lang", { detail: { lang } })); } catch(_){}
