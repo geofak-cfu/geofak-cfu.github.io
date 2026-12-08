@@ -69,23 +69,6 @@
       "addedAt": "2026-01-01"
     },
     {
-      "id": "scholar",
-      "title": "Google Scholar",
-      "authors": "",
-      "year": null,
-      "type": "site",
-      "topics": [
-        "Картография и геоинформатика",
-        "Экология и природопользование",
-        "Климатология и метеорология"
-      ],
-      "description": "Поиск научных публикаций по широкому кругу дисциплин. Полнотекстовый доступ зависит от издателя и подписок.",
-      "publisher": "Google",
-      "url": "https://scholar.google.com/",
-      "download": "",
-      "addedAt": "2026-01-01"
-    },
-    {
       "id": "openalex",
       "title": "OpenAlex",
       "authors": "",
@@ -115,22 +98,6 @@
       "description": "Каталог рецензируемых журналов открытого доступа.",
       "publisher": "DOAJ",
       "url": "https://doaj.org/",
-      "download": "",
-      "addedAt": "2026-01-01"
-    },
-    {
-      "id": "crossref",
-      "title": "Crossref",
-      "authors": "",
-      "year": null,
-      "type": "site",
-      "topics": [
-        "Картография и геоинформатика",
-        "Экология и природопользование"
-      ],
-      "description": "Инфраструктура DOI и библиографических метаданных. Полезна для проверки выходных данных статьи.",
-      "publisher": "Crossref",
-      "url": "https://www.crossref.org/",
       "download": "",
       "addedAt": "2026-01-01"
     },
@@ -165,23 +132,6 @@
       "description": "Научный журнал по геоморфологии. Актуальные выпуски и условия доступа уточняйте на сайте издателя / в eLIBRARY.",
       "publisher": "Издательство (см. карточку журнала в eLIBRARY)",
       "url": "https://www.elibrary.ru/title_about.asp?id=7773",
-      "download": "",
-      "addedAt": "2026-01-01"
-    },
-    {
-      "id": "vestnik-msu-geo",
-      "title": "Вестник Московского университета. Серия 5. География",
-      "authors": "",
-      "year": null,
-      "type": "journal",
-      "topics": [
-        "Физическая география",
-        "Социально-экономическая география",
-        "Региональная география"
-      ],
-      "description": "Научный журнал МГУ по географическим наукам. Полнотекстовый доступ зависит от выпуска и платформы размещения.",
-      "publisher": "Издательство Московского университета",
-      "url": "https://vestnik5.geogr.msu.ru/",
       "download": "",
       "addedAt": "2026-01-01"
     }
