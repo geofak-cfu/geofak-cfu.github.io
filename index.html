@@ -2368,57 +2368,69 @@
       return await res.json();
     }
 
+    // Очередь записи: два удаления/сохранения подряд не должны гоняться за один файл
+    const __ghWriteTail = new Map();
+    function __ghEnqueue(path, job) {
+      const prev = __ghWriteTail.get(path) || Promise.resolve();
+      const next = prev.catch(() => {}).then(job);
+      // не даём хвосту упасть
+      __ghWriteTail.set(path, next.catch(() => {}));
+      return next;
+    }
+
     async function ghPutFile(path, contentBase64, message, sha = null) {
       if (!githubToken) throw new Error("Нет GitHub Token");
-      const url = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
-      async function attempt(useSha) {
-        const body = {
-          message,
-          content: contentBase64,
-          branch: REPO.branch
-        };
-        if (useSha) body.sha = useSha;
-        const res = await fetch(url, {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${githubToken}`,
-            Accept: "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-        if (!res.ok) {
-          const t = await res.text();
-          const err = new Error(`GitHub PUT ${path}: ${res.status} ${t.slice(0, 240)}`);
-          err.status = res.status;
-          err.body = t;
-          throw err;
-        }
-        return await res.json();
-      }
-      let currentSha = sha;
-      // до 6 попыток со свежим SHA — против 409
-      let lastErr = null;
-      for (let i = 0; i < 6; i++) {
-        try {
-          if (i > 0 || currentSha === undefined) {
-            try {
-              const file = await ghGetFile(path);
-              currentSha = file && file.sha ? file.sha : null;
-            } catch (_) { currentSha = null; }
+      return __ghEnqueue(path, async () => {
+        const url = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
+        async function attempt(useSha) {
+          const body = {
+            message,
+            content: contentBase64,
+            branch: REPO.branch
+          };
+          // GitHub: для существующего файла SHA обязателен; для нового — не передаём
+          if (useSha) body.sha = useSha;
+          const res = await fetch(url, {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${githubToken}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) {
+            const t = await res.text();
+            const err = new Error(`GitHub PUT ${path}: ${res.status} ${t.slice(0, 240)}`);
+            err.status = res.status;
+            err.body = t;
+            throw err;
           }
-          return await attempt(currentSha);
-        } catch (err) {
-          lastErr = err;
-          if (err && (err.status === 409 || err.status === 422)) {
-            await new Promise(r => setTimeout(r, 200 + i * 150));
-            currentSha = undefined; // force refresh
-            continue;
-          }
-          throw err;
+          return await res.json();
         }
-      }
-      throw lastErr || new Error("GitHub PUT failed");
+        let lastErr = null;
+        // Всегда читаем свежий SHA перед попыткой — главный анти-409
+        for (let i = 0; i < 8; i++) {
+          let currentSha = null;
+          try {
+            const file = await ghGetFile(path);
+            currentSha = file && file.sha ? file.sha : null;
+          } catch (_) { currentSha = null; }
+          try {
+            return await attempt(currentSha);
+          } catch (err) {
+            lastErr = err;
+            const st = err && err.status;
+            if (st === 409 || st === 422) {
+              await new Promise(r => setTimeout(r, 300 + i * 250));
+              continue;
+            }
+            // 401/403 — токен; остальное — сразу наружу
+            throw err;
+          }
+        }
+        throw lastErr || new Error("GitHub PUT failed after retries");
+      });
     }
 
     async function ghDeleteFile(path, sha, message) {
@@ -3482,28 +3494,9 @@
       async function saveLibrary(list, message) {
         const payload = JSON.stringify({ items: list }, null, 2);
         const content = utf8ToBase64(payload);
-        let lastErr = null;
-        for (let attempt = 0; attempt < 5; attempt++) {
-          let sha = null;
-          try {
-            const file = await ghGetFile(LIBRARY_PATH);
-            sha = file && file.sha ? file.sha : null;
-          } catch (_) { sha = null; }
-          libraryFileSha = sha;
-          try {
-            const res = await ghPutFile(LIBRARY_PATH, content, message, sha);
-            libraryFileSha = res?.content?.sha || sha;
-            return;
-          } catch (err) {
-            lastErr = err;
-            if (err && (err.status === 409 || err.status === 422)) {
-              await new Promise(r => setTimeout(r, 250 + attempt * 200));
-              continue;
-            }
-            break;
-          }
-        }
-        throw lastErr || new Error("Не удалось сохранить каталог");
+        // sha подхватит ghPutFile сам (свежий + очередь + ретраи)
+        const res = await ghPutFile(LIBRARY_PATH, content, message, null);
+        libraryFileSha = res?.content?.sha || libraryFileSha;
       }
 
       function openLibEditor(id) {
@@ -3670,14 +3663,29 @@
             if (!isEditor) return;
             if (!armDelete(btn, "Удалить")) return;
             const id = btn.getAttribute("data-id");
+            if (btn.dataset.busy === "1") return;
+            btn.dataset.busy = "1";
+            btn.disabled = true;
             const prev = items.slice();
             items = items.filter(x => x.id !== id);
             fillFilters();
             render();
-            try { await saveLibrary(items, "Delete library item " + id); }
-            catch (err) {
-              items = prev; fillFilters(); render();
-              alert("Не удалось удалить: " + (err.message || err));
+            try {
+              await saveLibrary(items, "Delete library item " + id);
+            } catch (err) {
+              items = prev;
+              fillFilters();
+              render();
+              console.error(err);
+              const msg = (err && err.status === 409)
+                ? "Конфликт сохранения, попробуйте ещё раз через секунду"
+                : ("Не удалось удалить: " + (err.message || err));
+              // мягко, без confirm-окна браузера на весь экран — только status если есть
+              const status = document.getElementById("libEditorStatus");
+              if (status) { status.textContent = msg; status.style.display = "block"; }
+              else console.warn(msg);
+            } finally {
+              btn.dataset.busy = "0";
             }
           });
         });
@@ -4425,26 +4433,8 @@
     async function _saveJson(path, obj, message) {
       if (typeof ghPutFile !== "function" || typeof utf8ToBase64 !== "function") throw new Error("Войдите как редактор");
       const content = utf8ToBase64(JSON.stringify(obj, null, 2));
-      let lastErr = null;
-      for (let i = 0; i < 5; i++) {
-        let sha = null;
-        try {
-          const file = await ghGetFile(path);
-          sha = file && file.sha ? file.sha : null;
-        } catch (_) {}
-        try {
-          await ghPutFile(path, content, message, sha);
-          return;
-        } catch (err) {
-          lastErr = err;
-          if (err && (err.status === 409 || err.status === 422)) {
-            await new Promise(r => setTimeout(r, 250 + i * 200));
-            continue;
-          }
-          break;
-        }
-      }
-      throw lastErr || new Error("Ошибка сохранения");
+      // одна точка записи: очередь + свежий SHA внутри ghPutFile
+      await ghPutFile(path, content, message, null);
     }
     async function _loadJson(path) {
       const bust = Date.now();
@@ -5575,11 +5565,11 @@
         
         
         ann_kicker: "Деканат",
-        ann_title: "Объявления деканата",
+        ann_title: "Объявления",
         ann_add: "+ Объявление",
         ann_editor_hint: "Короткий текст, виден всем на сайте",
         ann_loading: "Загрузка…",
-        ann_empty: "Здесь будут объявления, которые выкладывает деканат",
+        ann_empty: "Пока нет объявлений",
         nav_ann: "Объявления",
         uni_line: "ФГАОУ ВО \"КФУ имени В.И. Вернадского\"",
         filter_all: "Все",
