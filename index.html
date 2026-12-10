@@ -1092,7 +1092,7 @@
             <span class="nav-drop-hint" data-i18n="nav_hint_edu">Образование</span>
             <a href="#programs" role="menuitem" data-i18n="nav_programs">Образовательные программы</a>
             <a href="#schedule" role="menuitem" data-i18n="nav_schedule">Расписание</a>
-            <a href="#library" role="menuitem" data-i18n="nav_library">Геобиблиотека</a>
+            <a href="#library" role="menuitem" data-i18n="nav_library">ГОСТ</a>
           </div>
         </div>
         <div class="nav-item" data-nav-item>
@@ -1145,7 +1145,7 @@
       <div class="mobile-menu-group-title" data-i18n="nav_study">Учёба</div>
       <a href="#programs" class="mobile-link" data-i18n="nav_programs">Образовательные программы</a>
       <a href="#schedule" class="mobile-link" data-i18n="nav_schedule">Расписание</a>
-      <a href="#library" class="mobile-link" data-i18n="nav_library">Геобиблиотека</a>
+      <a href="#library" class="mobile-link" data-i18n="nav_library">ГОСТ</a>
     </div>
     <div class="mobile-menu-group">
       <div class="mobile-menu-group-title" data-i18n="nav_more">Другое</div>
@@ -1578,8 +1578,8 @@
     <div class="container">
       <div class="section-header collapsible-head" data-collapse-toggle="library"><div class="section-head-text">
         <span class="section-kicker" data-i18n="k_science">Наука и учёба</span>
-        <h2 data-i18n="sec_library_h">Геобиблиотека</h2>
-        <p>Пространство научных знаний и полезных материалов. Книги, статьи, журналы, исследования и другие источники, которые помогут в учёбе, научной работе и изучении окружающего мира.</p>
+        <h2 data-i18n="sec_library_h">Оформление по ГОСТ</h2>
+        <p>Генератор библиографического описания для курсовых, ВКР и статей.</p>
       </div><button type="button" class="section-collapse-btn" aria-expanded="true" aria-controls="collapse-library" title="Свернуть / развернуть раздел">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></div>
@@ -1587,42 +1587,9 @@
         <div class="section-collapse-inner">
 
 
-      <div class="lib-editor-bar" id="libEditorBar">
-        <button type="button" class="btn btn-primary btn-sm" id="libAddBtn" data-i18n="btn_add_source">+ Добавить источник</button>
-        <span style="font-size:12px;color:var(--ink-muted);">Редактор каталога: источники сохраняются на сайт</span>
-      </div>
-      <div class="library-toolbar">
-        <div class="library-search">
-          <input type="search" id="libSearchInput" placeholder="Поиск по названию, автору, ключевым словам…" data-i18n-placeholder="lib_search" autocomplete="off">
-          <button type="button" class="btn btn-primary btn-sm" id="libSearchBtn">Найти</button>
-        </div>
-        <select class="library-sort-select" id="libSortSelect" aria-label="Сортировка">
-          <option value="title">По алфавиту</option>
-          <option value="year-desc">Сначала новые</option>
-          <option value="year-asc">Сначала старые</option>
-          <option value="added">По дате добавления</option>
-        </select>
-      </div>
-      <div class="library-filters">
-        <select class="library-filter-select" id="libTypeFilter" aria-label="Тип источника">
-          <option value="all">Все типы</option>
-        </select>
-        <select class="library-filter-select" id="libTopicFilter" aria-label="Тематика">
-          <option value="all">Все направления</option>
-        </select>
-      </div>
-      <div class="library-stats" id="libStats">Загрузка каталога…</div>
-      <div class="library-grid" id="libGrid"></div>
-
       <div class="gost-panel" id="gostPanel">
-        <h3>Оформление источников по ГОСТ</h3>
-        <p>Введите название книги, статьи, журнала или другого источника, чтобы получить готовое библиографическое описание для списка литературы (ГОСТ Р 7.0.100–2018). Можно найти запись через Crossref или заполнить поля вручную.</p>
-
-        <div class="library-search" style="margin-bottom:16px;">
-          <input type="search" id="gostQuery" placeholder="Название публикации для поиска в Crossref…">
-          <button type="button" class="btn btn-primary btn-sm" id="gostSearchBtn">Найти метаданные</button>
-        </div>
-        <p id="gostSearchStatus" style="font-size:13px;color:var(--ink-muted);margin-bottom:14px;"></p>
+        <h3>Оформление по ГОСТ</h3>
+        <p>Заполните поля и нажмите «Сформировать описание» — получите строку для списка литературы (ГОСТ Р 7.0.100–2018).</p>
 
         <div class="gost-grid">
           <div class="form-group">
@@ -1690,16 +1657,7 @@
         <div class="gost-result empty" id="gostResult">Здесь появится библиографическое описание для списка литературы.</div>
       </div>
 
-      <div class="section-header" style="margin-top:12px;">
-        <span class="section-kicker" data-i18n="k_platforms">Внешние платформы</span>
-        <h2 style="font-size:28px;" data-i18n="sec_resources_h">Научные ресурсы</h2>
-        <p>Площадки для поиска литературы и научной информации. Условия доступа зависят от ресурса.</p>
-      </div>
-      <div class="resources-editor-bar" id="resourcesEditorBar">
-        <button type="button" class="btn btn-primary btn-sm" id="resAddBtn" data-i18n="btn_add_resource">+ Добавить ресурс</button>
-        <span style="font-size:12px;color:var(--ink-muted);">Редактор научных ресурсов</span>
-      </div>
-      <div class="resources-grid" id="libResourcesGrid"></div>
+
     </div>
   
         </div>
@@ -3500,61 +3458,17 @@
         { title: "Internet Archive", desc: "Цифровой архив книг и документов (условия доступа различаются).", url: "https://archive.org/" }
       ];
 
-      let items = LIBRARY_SEED.slice();
+      let items = []; // каталог отключён
       const LIBRARY_PATH = "data/library.json";
       let libraryFileSha = null;
 
       let libraryFromGas = false;
 
       async function loadLibrary() {
-        const bust = Date.now();
-        let data = null;
-        libraryFromGas = false;
-
-        // 1) Google Apps Script — если ответил, НЕ подмешиваем seed/json поверх
-        if (window.GeofakAPI && typeof GeofakAPI.listContent === "function") {
-          try {
-            const list = await GeofakAPI.listContent("library");
-            if (Array.isArray(list)) {
-              libraryFromGas = true;
-              data = { items: list };
-            }
-          } catch (e) { console.warn("GAS library", e); }
-        }
-
-        // 2) запас — только если GAS не ответил
-        if (!libraryFromGas) {
-          try {
-            const res = await fetch(`${location.origin}/data/library.json?t=${bust}`, { cache: "no-store" });
-            if (res.ok) data = await res.json();
-          } catch (_) {}
-          if (!data) {
-            try {
-              const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/library.json?t=${bust}`;
-              const res2 = await fetch(raw, { cache: "no-store" });
-              if (res2.ok) data = await res2.json();
-            } catch (_) {}
-          }
-        }
-
-        if (libraryFromGas) {
-          // даже пустой список с GAS — это правда (после удалений)
-          items = Array.isArray(data?.items) ? data.items : [];
-          // самый первый заход: таблица пустая → один раз зальём seed
-          if (!items.length && LIBRARY_SEED.length) {
-            items = LIBRARY_SEED.slice();
-            if (window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
-              try { await saveLibrary(items, "Seed library"); } catch (e) { console.warn(e); }
-            }
-          }
-        } else if (Array.isArray(data?.items) && data.items.length) {
-          items = data.items;
-        } else {
-          items = LIBRARY_SEED.slice();
-        }
-        fillFilters();
-        render();
-        if (typeof updateEditorUI === "function") updateEditorUI();
+        // Каталог источников отключён — остаётся только ГОСТ-виджет
+        items = [];
+        try { fillFilters(); } catch (_) {}
+        try { render(); } catch (_) {}
       }
 
       async function saveLibrary(list, message) {
@@ -5654,13 +5568,13 @@
         logo_sub: "КФУ им. В. И. Вернадского · с 1934",
         nav_about: "О факультете", nav_study: "Учёба", nav_more: "Другое",
         nav_hint_faculty: "Факультет", nav_about_geo: "О геофаке", nav_teachers: "Преподаватели", nav_contacts: "Контакты",
-        nav_hint_edu: "Образование", nav_programs: "Образовательные программы", nav_schedule: "Расписание", nav_library: "Геобиблиотека",
+        nav_hint_edu: "Образование", nav_programs: "Образовательные программы", nav_schedule: "Расписание", nav_library: "ГОСТ",
         nav_hint_life: "Сервисы и жизнь", nav_life: "Жизнь геофака", nav_docs: "Документы и заявления", nav_stipend: "Стипендия", nav_orgs: "Студенческие организации", nav_faq: "FAQ",
         btn_ask: "Задать вопрос",
         sec_about_h: "О факультете", sec_teachers_h: "Преподавательский состав", sec_news_h: "Новости и анонсы",
         sec_life_h: "Жизнь ГЕОФАКА", sec_programs_h: "Направления подготовки", sec_docs_h: "Документы и заявления",
         sec_stipend_h: "Академическая стипендия и ПГАС", sec_orgs_h: "Студенческие организации", sec_schedule_h: "Расписание",
-        sec_library_h: "Геобиблиотека", sec_resources_h: "Научные ресурсы", sec_faq_h: "Частые вопросы", sec_contacts_h: "Контакты",
+        sec_library_h: "Оформление по ГОСТ", sec_resources_h: "Научные ресурсы", sec_faq_h: "Частые вопросы", sec_contacts_h: "Контакты",
         k_faculty: "Факультет", k_team: "Команда", k_feed: "Лента", k_studlife: "Студенческая жизнь", k_admission: "Поступление",
         k_docs: "05 · Документы", k_support: "Поддержка студентов", k_community: "Актив и сообщества", k_study: "06 · Учёба",
         k_science: "Наука и учёба", k_platforms: "Внешние платформы", k_faq: "Вопросы и ответы",
@@ -5721,13 +5635,13 @@
         logo_sub: "V.I. Vernadsky Crimean Federal University · since 1934",
         nav_about: "About", nav_study: "Studies", nav_more: "More",
         nav_hint_faculty: "Faculty", nav_about_geo: "About the faculty", nav_teachers: "Faculty staff", nav_contacts: "Contacts",
-        nav_hint_edu: "Education", nav_programs: "Degree programmes", nav_schedule: "Timetable", nav_library: "Geo Library",
+        nav_hint_edu: "Education", nav_programs: "Degree programmes", nav_schedule: "Timetable", nav_library: "GOST",
         nav_hint_life: "Campus life", nav_life: "Faculty life", nav_docs: "Documents & forms", nav_stipend: "Scholarships", nav_orgs: "Student organisations", nav_faq: "FAQ",
         btn_ask: "Ask a question",
         sec_about_h: "About the faculty", sec_teachers_h: "Teaching staff", sec_news_h: "News & announcements",
         sec_life_h: "Faculty life", sec_programs_h: "Degree programmes", sec_docs_h: "Documents & application forms",
         sec_stipend_h: "Academic scholarship & PGAS", sec_orgs_h: "Student organisations", sec_schedule_h: "Timetable",
-        sec_library_h: "Geo Library", sec_resources_h: "Research resources", sec_faq_h: "FAQ", sec_contacts_h: "Contacts",
+        sec_library_h: "GOST citation", sec_resources_h: "Research resources", sec_faq_h: "FAQ", sec_contacts_h: "Contacts",
         k_faculty: "Faculty", k_team: "Team", k_feed: "Feed", k_studlife: "Student life", k_admission: "Admissions",
         k_docs: "05 · Documents", k_support: "Student support", k_community: "Community", k_study: "06 · Studies",
         k_science: "Science & study", k_platforms: "External platforms", k_faq: "Q&A",
