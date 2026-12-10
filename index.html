@@ -1058,6 +1058,7 @@
       if (window.__geofakI18nFull) window.__geofakI18nFull(lang);
     };
     </script>
+  <script src="js/api.js"></script>
 </head>
 <body>
   <header class="header">
@@ -2153,10 +2154,9 @@
       <div class="modal-body">
         <form id="editorLoginForm">
           <div class="form-group"><label for="editorPassword">Пароль редактора</label><input type="password" id="editorPassword" required placeholder="••••••••" autocomplete="current-password"></div>
-          <div class="form-group"><label for="githubTokenInput">Ключ загрузки (токен)</label><input type="password" id="githubTokenInput" required placeholder="github_pat_... или ghp_..." autocomplete="off"></div>
           <p id="loginErrorMsg" style="display:none;color:#c0392b;font-size:13px;margin-bottom:10px;"></p>
           <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
-          <p class="form-note">Пароль и ключ выдаёт администратор. Ключ сохраняется только в этом браузере и не публикуется на сайте.</p>
+          <p class="form-note">Пароль выдаёт администратор. Проверка на сервере Google, токен GitHub больше не нужен.</p>
         </form>
       </div>
     </div>
@@ -2187,7 +2187,10 @@
     // GitHub находит его и автоматически отзывает (поэтому был 401).
     // Редактор вводит ключ при входе; он живёт только в sessionStorage браузера.
 
-    const EDITOR_PASSWORD = "ruf4tg30";
+    // Пароль проверяется на Google Apps Script, в HTML не хранится
+    const EDITOR_PASSWORD = null;
+    const USE_GAS = typeof window.GeofakAPI === "object" && window.GeofakAPI && window.GeofakAPI.GAS_URL && String(window.GeofakAPI.GAS_URL).indexOf("script.google.com") >= 0;
+
     const DATA_PATH = "data/albums.json";
     const MEDIA_ROOT = "media/albums";
 
@@ -2207,8 +2210,8 @@
     }
 
     const REPO = getRepoInfo();
-    let githubToken = sessionStorage.getItem("geofak_gh_token") || "";
-    let isEditor = sessionStorage.getItem("geofak_editor") === "1" && !!githubToken;
+    let githubToken = "";
+    let isEditor = sessionStorage.getItem("geofak_editor") === "1" && !!(window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn());
     // доступно другим скриптам на странице
     window.geofakIsEditor = () => !!isEditor;
     window.geofakGithubToken = () => githubToken;
@@ -2300,48 +2303,36 @@
     document.getElementById("editorLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const password = document.getElementById("editorPassword").value;
-      const token = (document.getElementById("githubTokenInput")?.value || "").trim();
       const errEl = document.getElementById("loginErrorMsg");
+      const submitBtn = e.target.querySelector('button[type="submit"]');
       if (errEl) errEl.style.display = "none";
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Вход…"; }
 
-      if (password !== EDITOR_PASSWORD) {
-        if (errEl) { errEl.textContent = "Неверный пароль"; errEl.style.display = "block"; }
-        return;
-      }
-      if (!token || token.length < 20) {
-        if (errEl) { errEl.textContent = "Вставьте ключ загрузки (токен)"; errEl.style.display = "block"; }
-        return;
-      }
-
-      // Проверяем токен
       try {
-        const res = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}`, {
-          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
-        });
-        if (!res.ok) {
-          if (errEl) {
-            errEl.textContent = res.status === 401
-              ? "Ключ недействителен (отозван или скопирован неверно)"
-              : `Нет доступа к репозиторию (${res.status})`;
-            errEl.style.display = "block";
-          }
-          return;
+        if (!window.GeofakAPI || typeof GeofakAPI.login !== "function") {
+          throw new Error("Сервер не подключён (нет js/api.js)");
         }
+        await GeofakAPI.login(password);
+        isEditor = true;
+        window.geofakIsEditor = () => true;
+        sessionStorage.setItem("geofak_editor", "1");
+        githubToken = "";
+        sessionStorage.removeItem("geofak_gh_token");
+        loginOverlay?.classList.remove("open");
+        document.getElementById("editorLoginForm")?.reset();
+        updateEditorUI();
+        try { await loadAlbums(); } catch (_) { renderAlbumsGrid(); }
+        if (typeof renderFaq === "function") renderFaq();
+        if (typeof window.geofakRefreshCalendar === "function") window.geofakRefreshCalendar();
+        if (typeof window.geofakRefreshLibrary === "function") window.geofakRefreshLibrary();
       } catch (err) {
-        if (errEl) { errEl.textContent = "Сеть: не удалось проверить ключ"; errEl.style.display = "block"; }
-        return;
+        if (errEl) {
+          errEl.textContent = err.message || "Неверный пароль или сервер недоступен";
+          errEl.style.display = "block";
+        }
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Войти"; }
       }
-
-      githubToken = token;
-      isEditor = true;
-      window.geofakIsEditor = () => true;
-      sessionStorage.setItem("geofak_editor", "1");
-      sessionStorage.setItem("geofak_gh_token", token);
-      loginOverlay?.classList.remove("open");
-      document.getElementById("editorLoginForm")?.reset();
-      updateEditorUI();
-      renderAlbumsGrid();
-      if (typeof renderFaq === "function") renderFaq();
     });
 
     document.getElementById("editorLogoutBtn")?.addEventListener("click", () => {
@@ -2350,6 +2341,7 @@
       githubToken = "";
       sessionStorage.removeItem("geofak_editor");
       sessionStorage.removeItem("geofak_gh_token");
+      try { if (window.GeofakAPI) GeofakAPI.logout(); } catch (_) {}
       updateEditorUI();
       if (typeof renderFaq === "function") renderFaq();
       if (typeof window.geofakRefreshCalendar === "function") window.geofakRefreshCalendar();
@@ -2714,28 +2706,48 @@
       const grid = document.getElementById("lifeAlbumsGrid");
       if (!grid) return;
       try {
-        // Сначала пробуем с сайта (быстро, без VPN-проблем для API)
         const bust = Date.now();
         let data = null;
-        try {
-          const res = await fetch(`${location.origin}/data/albums.json?t=${bust}`, { cache: "no-store" });
-          if (res.ok) data = await res.json();
-        } catch (_) {}
 
-        // Если локально / файла ещё нет — пробуем raw GitHub
-        if (!data) {
+        if (window.GeofakAPI && typeof GeofakAPI.listAlbums === "function") {
+          try {
+            const items = await GeofakAPI.listAlbums();
+            if (Array.isArray(items)) {
+              data = {
+                albums: items.map(function (a) {
+                  var photos = (a.photos || []).map(function (p) {
+                    return typeof p === "string" ? p : (p && (p.url || p.thumbUrl)) || "";
+                  }).filter(Boolean);
+                  return {
+                    id: a.id,
+                    title: a.title,
+                    date: a.date,
+                    description: a.description || "",
+                    coverUrl: a.coverUrl || photos[0] || "",
+                    photos: photos,
+                    videos: a.videos || [],
+                    coverSettings: a.coverSettings || {},
+                    createdAt: a.createdAt,
+                    updatedAt: a.updatedAt,
+                    tag: a.tag || ""
+                  };
+                })
+              };
+            }
+          } catch (e) { console.warn("GAS albums", e); }
+        }
+
+        if (!data || !data.albums || !data.albums.length) {
+          try {
+            const res = await fetch(`${location.origin}/data/albums.json?t=${bust}`, { cache: "no-store" });
+            if (res.ok) data = await res.json();
+          } catch (_) {}
+        }
+        if (!data || !data.albums || !data.albums.length) {
           try {
             const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/albums.json?t=${bust}`;
             const res2 = await fetch(raw, { cache: "no-store" });
             if (res2.ok) data = await res2.json();
-          } catch (_) {}
-        }
-
-        // Для редактора подтягиваем sha файла
-        if (isEditor && githubToken) {
-          try {
-            const file = await ghGetFile(DATA_PATH);
-            if (file) albumsFileSha = file.sha;
           } catch (_) {}
         }
 
@@ -2757,14 +2769,35 @@
     }
 
     async function saveAlbumsIndex(albums, message) {
+      if (window.GeofakAPI && typeof GeofakAPI.saveAlbum === "function" && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
+        for (const alb of albums) {
+          const media = (alb.photos || []).map(function (url, i) {
+            return {
+              id: alb.id + "_p" + i,
+              url: typeof url === "string" ? url : (url && url.url) || "",
+              thumbUrl: typeof url === "string" ? url : (url && (url.thumbUrl || url.url)) || "",
+              name: "photo_" + i,
+              sortOrder: i
+            };
+          });
+          await GeofakAPI.saveAlbum({
+            id: alb.id,
+            title: alb.title,
+            date: alb.date,
+            description: alb.description || "",
+            coverUrl: alb.coverUrl || "",
+            sortDate: alb.date || ""
+          }, media);
+        }
+        albumsCache = albums;
+        return;
+      }
       const payload = JSON.stringify({ albums }, null, 2);
       const content = utf8ToBase64(payload);
-      // актуальный sha
       try {
         const file = await ghGetFile(DATA_PATH);
         albumsFileSha = file ? file.sha : null;
       } catch (_) { albumsFileSha = null; }
-
       const result = await ghPutFile(DATA_PATH, content, message, albumsFileSha);
       albumsFileSha = result.content?.sha || albumsFileSha;
       albumsCache = albums;
@@ -2846,6 +2879,12 @@
     }
 
     async function deleteAlbum(albumId) {
+      if (window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn() && typeof GeofakAPI.deleteAlbum === "function") {
+        await GeofakAPI.deleteAlbum(albumId);
+        albumsCache = albumsCache.filter(a => a.id !== albumId);
+        renderAlbumsGrid();
+        return;
+      }
       const albums = albumsCache.filter(a => a.id !== albumId);
       await saveAlbumsIndex(albums, `Delete album ${albumId}`);
       // файлы медиа можно оставить (не критично) или удалить по одному — для простоты оставляем
@@ -3160,17 +3199,21 @@
             titleSize: Number(coverControl("coverTitleSize", 16))
           };
           const blob = await createCroppedCoverBlob(coverFile, cropSettings);
-          const b64 = await blobToRawBase64(blob);
-          const path = `${MEDIA_ROOT}/${albumId}/cover.jpg`;
-          let sha = null;
-          try {
-            const existing = await ghGetFile(path);
-            if (existing) sha = existing.sha;
-          } catch (_) {}
-          await ghPutFile(path, b64, `Upload cover for ${albumId}`, sha);
-          coverUrl = `${location.origin}/${path}`;
-          // для raw/pages относительный путь надёжнее
-          coverUrl = `/${path}`;
+          if (window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
+            await GeofakAPI.saveAlbum({ id: albumId, title: title, date: date, description: description || "" }, []);
+            const up = await GeofakAPI.uploadAlbumPhoto(albumId, blob, true);
+            coverUrl = up.url || "";
+          } else {
+            const b64 = await blobToRawBase64(blob);
+            const path = `${MEDIA_ROOT}/${albumId}/cover.jpg`;
+            let sha = null;
+            try {
+              const existing = await ghGetFile(path);
+              if (existing) sha = existing.sha;
+            } catch (_) {}
+            await ghPutFile(path, b64, `Upload cover for ${albumId}`, sha);
+            coverUrl = `/${path}`;
+          }
         }
 
         // Новые фото
@@ -3183,11 +3226,16 @@
           statusText.textContent = `Загрузка фото ${i + 1} из ${mediaFiles.length}...`;
           progressBar.style.width = `${15 + Math.round(((i + 1) / Math.max(mediaFiles.length, 1)) * 70)}%`;
           const blob = await compressImageToBlob(file, 1200, 0.72);
-          const b64 = await blobToRawBase64(blob);
-          const fname = `${Date.now()}_${i}.jpg`;
-          const path = `${MEDIA_ROOT}/${albumId}/${fname}`;
-          await ghPutFile(path, b64, `Upload photo ${fname} for ${albumId}`);
-          photoUrls.push(`/${path}`);
+          if (window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
+            const up = await GeofakAPI.uploadAlbumPhoto(albumId, blob, false);
+            if (up && up.url) photoUrls.push(up.url);
+          } else {
+            const b64 = await blobToRawBase64(blob);
+            const fname = `${Date.now()}_${i}.jpg`;
+            const path = `${MEDIA_ROOT}/${albumId}/${fname}`;
+            await ghPutFile(path, b64, `Upload photo ${fname} for ${albumId}`);
+            photoUrls.push(`/${path}`);
+          }
         }
 
         if (!coverUrl && photoUrls.length) coverUrl = photoUrls[0];
