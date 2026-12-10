@@ -3504,52 +3504,75 @@
       const LIBRARY_PATH = "data/library.json";
       let libraryFileSha = null;
 
+      let libraryFromGas = false;
+
       async function loadLibrary() {
         const bust = Date.now();
         let data = null;
+        libraryFromGas = false;
 
-        // 1) Google Apps Script
+        // 1) Google Apps Script — если ответил, НЕ подмешиваем seed/json поверх
         if (window.GeofakAPI && typeof GeofakAPI.listContent === "function") {
           try {
             const list = await GeofakAPI.listContent("library");
-            if (Array.isArray(list) && list.length) {
+            if (Array.isArray(list)) {
+              libraryFromGas = true;
               data = { items: list };
             }
           } catch (e) { console.warn("GAS library", e); }
         }
 
-        // 2) запас — старый JSON
-        if (!data) {
+        // 2) запас — только если GAS не ответил
+        if (!libraryFromGas) {
           try {
             const res = await fetch(`${location.origin}/data/library.json?t=${bust}`, { cache: "no-store" });
             if (res.ok) data = await res.json();
           } catch (_) {}
-        }
-        if (!data) {
-          try {
-            const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/library.json?t=${bust}`;
-            const res2 = await fetch(raw, { cache: "no-store" });
-            if (res2.ok) data = await res2.json();
-          } catch (_) {}
+          if (!data) {
+            try {
+              const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/library.json?t=${bust}`;
+              const res2 = await fetch(raw, { cache: "no-store" });
+              if (res2.ok) data = await res2.json();
+            } catch (_) {}
+          }
         }
 
-        if (Array.isArray(data?.items) && data.items.length) items = data.items;
-        else items = LIBRARY_SEED.slice();
+        if (libraryFromGas) {
+          // даже пустой список с GAS — это правда (после удалений)
+          items = Array.isArray(data?.items) ? data.items : [];
+          // самый первый заход: таблица пустая → один раз зальём seed
+          if (!items.length && LIBRARY_SEED.length) {
+            items = LIBRARY_SEED.slice();
+            if (window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
+              try { await saveLibrary(items, "Seed library"); } catch (e) { console.warn(e); }
+            }
+          }
+        } else if (Array.isArray(data?.items) && data.items.length) {
+          items = data.items;
+        } else {
+          items = LIBRARY_SEED.slice();
+        }
         fillFilters();
         render();
         if (typeof updateEditorUI === "function") updateEditorUI();
       }
 
       async function saveLibrary(list, message) {
-        // Основной путь — Google
         if (window.GeofakAPI && typeof GeofakAPI.saveAllContent === "function" && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
           const saved = await GeofakAPI.saveAllContent("library", list);
-          if (Array.isArray(saved) && saved.length) {
-            // ok
+          // проверяем, что сервер реально принял
+          const check = await GeofakAPI.listContent("library");
+          if (!Array.isArray(check)) throw new Error("Сервер не вернул список после сохранения");
+          // если удаляли — на сервере не должно остаться id, которых нет в list
+          const want = new Set((list || []).map(x => String(x.id)));
+          const extra = (check || []).filter(x => !want.has(String(x.id)));
+          if (extra.length) {
+            // форс ещё раз полную перезапись
+            await GeofakAPI.saveAllContent("library", list);
           }
+          items = list.slice();
           return;
         }
-        // Запас — GitHub (если вдруг ещё залогинены старым способом)
         if (!githubToken) throw new Error("Войдите как редактор (пароль)");
         const payload = JSON.stringify({ items: list }, null, 2);
         const content = utf8ToBase64(payload);
