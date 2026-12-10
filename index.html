@@ -3160,7 +3160,10 @@
     albumForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isEditor) return alert("Нужна авторизация редактора");
-      if (!githubToken) return alert("Нет ключа загрузки. Выйдите и войдите снова, вставив токен.");
+      const gasOk = window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn();
+      if (!gasOk && !githubToken) {
+        return alert("Сессия редактора не активна. Выйдите и войдите снова (только пароль).");
+      }
 
       const editId = document.getElementById("editAlbumId").value;
       const title = document.getElementById("albTitle").value.trim();
