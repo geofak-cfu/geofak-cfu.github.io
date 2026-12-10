@@ -2539,56 +2539,45 @@
     }
 
     async function fetchFaq() {
-      const bust = Date.now();
       let data = null;
       try {
-        const res = await fetch(`${location.origin}/data/faq.json?t=${bust}`, { cache: "no-store" });
-        if (res.ok) data = await res.json();
+        if (typeof _loadJson === "function") data = await _loadJson(FAQ_PATH);
       } catch (_) {}
       if (!data) {
+        const bust = Date.now();
         try {
-          const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/faq.json?t=${bust}`;
-          const res2 = await fetch(raw, { cache: "no-store" });
-          if (res2.ok) data = await res2.json();
+          const res = await fetch(`${location.origin}/data/faq.json?t=${bust}`, { cache: "no-store" });
+          if (res.ok) data = await res.json();
         } catch (_) {}
       }
-      if (isEditor && githubToken) {
-        try {
-          const file = await ghGetFile(FAQ_PATH);
-          if (file) faqFileSha = file.sha;
-        } catch (_) {}
+      let items = Array.isArray(data?.items) ? data.items : null;
+      if (items) {
+        items = items.map(function (it) {
+          return {
+            id: it.id,
+            q: it.q || it.question || "",
+            a: it.a || it.answer || "",
+            sortOrder: it.sortOrder || 0
+          };
+        });
       }
-      faqCache = Array.isArray(data?.items) ? data.items : FAQ_DEFAULTS.slice();
+      faqCache = items && items.length ? items : FAQ_DEFAULTS.slice();
       renderFaq();
     }
 
     async function saveFaqIndex(items, message) {
-      const payload = JSON.stringify({ items }, null, 2);
-      const content = utf8ToBase64(payload);
-      let lastErr = null;
-      for (let attempt = 0; attempt < 5; attempt++) {
-        // Всегда берём свежий SHA перед записью (иначе 409)
-        let sha = null;
-        try {
-          const file = await ghGetFile(FAQ_PATH);
-          sha = file && file.sha ? file.sha : null;
-        } catch (_) {
-          sha = null;
-        }
-        faqFileSha = sha;
-        try {
-          const res = await ghPutFile(FAQ_PATH, content, message, sha);
-          faqFileSha = res?.content?.sha || sha;
-          return res;
-        } catch (err) {
-          lastErr = err;
-          // 409 = файл изменился; 422 иногда если sha не тот — повторяем
-          const st = err && err.status;
-          if (st !== 409 && st !== 422) break;
-          await new Promise(r => setTimeout(r, 250 + attempt * 200));
-        }
-      }
-      throw lastErr || new Error("Не удалось сохранить FAQ");
+      // FAQ: question/answer для GAS
+      const rows = (items || []).map(function (it) {
+        return {
+          id: it.id,
+          question: it.q || it.question || "",
+          answer: it.a || it.answer || "",
+          sortOrder: it.sortOrder || 0,
+          q: it.q || it.question || "",
+          a: it.a || it.answer || ""
+        };
+      });
+      await _saveJson(FAQ_PATH, { items: rows }, message);
     }
 
     function renderFaq() {
@@ -3518,10 +3507,24 @@
       async function loadLibrary() {
         const bust = Date.now();
         let data = null;
-        try {
-          const res = await fetch(`${location.origin}/data/library.json?t=${bust}`, { cache: "no-store" });
-          if (res.ok) data = await res.json();
-        } catch (_) {}
+
+        // 1) Google Apps Script
+        if (window.GeofakAPI && typeof GeofakAPI.listContent === "function") {
+          try {
+            const list = await GeofakAPI.listContent("library");
+            if (Array.isArray(list) && list.length) {
+              data = { items: list };
+            }
+          } catch (e) { console.warn("GAS library", e); }
+        }
+
+        // 2) запас — старый JSON
+        if (!data) {
+          try {
+            const res = await fetch(`${location.origin}/data/library.json?t=${bust}`, { cache: "no-store" });
+            if (res.ok) data = await res.json();
+          } catch (_) {}
+        }
         if (!data) {
           try {
             const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/library.json?t=${bust}`;
@@ -3529,12 +3532,7 @@
             if (res2.ok) data = await res2.json();
           } catch (_) {}
         }
-        if (isEditor && githubToken) {
-          try {
-            const file = await ghGetFile(LIBRARY_PATH);
-            if (file) libraryFileSha = file.sha;
-          } catch (_) {}
-        }
+
         if (Array.isArray(data?.items) && data.items.length) items = data.items;
         else items = LIBRARY_SEED.slice();
         fillFilters();
@@ -3543,9 +3541,18 @@
       }
 
       async function saveLibrary(list, message) {
+        // Основной путь — Google
+        if (window.GeofakAPI && typeof GeofakAPI.saveAllContent === "function" && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
+          const saved = await GeofakAPI.saveAllContent("library", list);
+          if (Array.isArray(saved) && saved.length) {
+            // ok
+          }
+          return;
+        }
+        // Запас — GitHub (если вдруг ещё залогинены старым способом)
+        if (!githubToken) throw new Error("Войдите как редактор (пароль)");
         const payload = JSON.stringify({ items: list }, null, 2);
         const content = utf8ToBase64(payload);
-        // sha подхватит ghPutFile сам (свежий + очередь + ретраи)
         const res = await ghPutFile(LIBRARY_PATH, content, message, null);
         libraryFileSha = res?.content?.sha || libraryFileSha;
       }
@@ -4481,13 +4488,85 @@
     function _esc(s) {
       return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
+    const GAS_TABLE_BY_PATH = {
+      "data/faq.json": "faq",
+      "data/announcements.json": "announcements",
+      "data/applications.json": "applications",
+      "data/stipends.json": "stipends",
+      "data/orgs.json": "orgs",
+      "data/events.json": "events",
+      "data/resources.json": "resources",
+      "data/library.json": "library"
+    };
+    function _gasReady() {
+      return !!(window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn());
+    }
+    function _stipendsToRows(obj) {
+      const rows = [];
+      if (!obj || typeof obj !== "object") return rows;
+      if (obj.intro) rows.push({ id: "st_intro", kind: "intro", title: "intro", text: String(obj.intro) });
+      (obj.cards || []).forEach(function (c) {
+        rows.push(Object.assign({}, c, { kind: "card" }));
+      });
+      if (obj.contact) {
+        rows.push({
+          id: obj.contact.id || "st_contact",
+          kind: "contact",
+          title: obj.contact.title || "",
+          text: obj.contact.text || "",
+          btnLabel: obj.contact.btnLabel || "",
+          btnUrl: obj.contact.btnUrl || ""
+        });
+      }
+      return rows;
+    }
+    function _rowsToStipends(rows) {
+      const out = { intro: "", cards: [], contact: null };
+      (rows || []).forEach(function (r) {
+        if (r.kind === "intro") out.intro = r.text || "";
+        else if (r.kind === "contact") out.contact = {
+          id: r.id, title: r.title || "", text: r.text || "",
+          btnLabel: r.btnLabel || "", btnUrl: r.btnUrl || ""
+        };
+        else out.cards.push(r);
+      });
+      return out;
+    }
     async function _saveJson(path, obj, message) {
+      const table = GAS_TABLE_BY_PATH[path];
+      if (table && window.GeofakAPI && typeof GeofakAPI.saveAllContent === "function") {
+        if (!_gasReady()) throw new Error("Войдите как редактор (пароль)");
+        if (table === "stipends") {
+          await GeofakAPI.saveAllContent("stipends", _stipendsToRows(obj));
+          return;
+        }
+        if (table === "events") {
+          const list = Array.isArray(obj?.events) ? obj.events : (Array.isArray(obj) ? obj : []);
+          await GeofakAPI.saveAllContent("events", list);
+          return;
+        }
+        const items = Array.isArray(obj?.items) ? obj.items : (Array.isArray(obj) ? obj : []);
+        await GeofakAPI.saveAllContent(table, items);
+        return;
+      }
+      // запасной GitHub — только если вдруг есть токен
+      if (!githubToken) throw new Error("Войдите как редактор (пароль)");
       if (typeof ghPutFile !== "function" || typeof utf8ToBase64 !== "function") throw new Error("Войдите как редактор");
       const content = utf8ToBase64(JSON.stringify(obj, null, 2));
-      // одна точка записи: очередь + свежий SHA внутри ghPutFile
       await ghPutFile(path, content, message, null);
     }
     async function _loadJson(path) {
+      const table = GAS_TABLE_BY_PATH[path];
+      if (table && window.GeofakAPI && typeof GeofakAPI.listContent === "function") {
+        try {
+          const list = await GeofakAPI.listContent(table);
+          if (Array.isArray(list) && list.length) {
+            if (table === "stipends") return _rowsToStipends(list);
+            if (table === "events") return { events: list };
+            return { items: list };
+          }
+        } catch (e) { console.warn("GAS load", path, e); }
+      }
       const bust = Date.now();
       try {
         const res = await fetch(`${location.origin}/${path}?t=${bust}`, { cache: "no-store" });
@@ -4739,8 +4818,21 @@
               r.readAsDataURL(file);
             });
           }
-          await ghPutFile(remotePath, b64, "Stipend file: " + safeName, null);
-          row.fileUrl = remotePath;
+          if (window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
+            const up = await GeofakAPI.call("file.upload", {
+              folderKey: "stipends",
+              filename: safeName,
+              mimeType: file.type || "application/octet-stream",
+              dataBase64: b64
+            });
+            row.fileUrl = up.url || "";
+            row.fileId = up.fileId || "";
+          } else if (githubToken) {
+            await ghPutFile(remotePath, b64, "Stipend file: " + safeName, null);
+            row.fileUrl = remotePath;
+          } else {
+            throw new Error("Войдите как редактор (пароль)");
+          }
           row.fileName = file.name;
         }
         next.cards = next.cards || [];
@@ -4870,58 +4962,15 @@
     }
 
     async function loadOrgs() {
-      const bust = Date.now();
       let data = null;
-      try {
-        const res = await fetch(`${location.origin}/data/orgs.json?t=${bust}`, { cache: "no-store" });
-        if (res.ok) data = await res.json();
-      } catch (_) {}
-      if (!data) {
-        try {
-          const R = (typeof REPO !== "undefined") ? REPO : { owner: "geofak-cfu", repo: "geofak-cfu.github.io", branch: "main" };
-          const raw = `https://raw.githubusercontent.com/${R.owner}/${R.repo}/${R.branch}/data/orgs.json?t=${bust}`;
-          const res2 = await fetch(raw, { cache: "no-store" });
-          if (res2.ok) data = await res2.json();
-        } catch (_) {}
-      }
-      if (_orgIsEd() && typeof ghGetFile === "function") {
-        try {
-          const file = await ghGetFile(ORGS_PATH);
-          if (file) orgsFileSha = file.sha;
-        } catch (_) {}
-      }
-      orgsCache = Array.isArray(data?.items) && data.items.length ? data.items : ORGS_DEFAULTS.slice();
-      renderOrgs();
+      try { data = await _loadJson(ORGS_PATH); } catch (_) {}
+      orgsCache = Array.isArray(data?.items) && data.items.length ? data.items : (typeof ORGS_DEFAULTS !== "undefined" ? ORGS_DEFAULTS.slice() : []);
+      if (typeof renderOrgs === "function") renderOrgs();
+      if (typeof updateEditorUI === "function") updateEditorUI();
     }
 
     async function saveOrgs(items, message) {
-      if (typeof ghPutFile !== "function" || typeof utf8ToBase64 !== "function") {
-        throw new Error("Нет доступа к сохранению (войдите как редактор)");
-      }
-      const payload = JSON.stringify({ items }, null, 2);
-      const content = utf8ToBase64(payload);
-      let lastErr = null;
-      for (let attempt = 0; attempt < 5; attempt++) {
-        let sha = null;
-        try {
-          const file = await ghGetFile(ORGS_PATH);
-          sha = file && file.sha ? file.sha : null;
-        } catch (_) { sha = null; }
-        orgsFileSha = sha;
-        try {
-          const res = await ghPutFile(ORGS_PATH, content, message, sha);
-          orgsFileSha = res?.content?.sha || sha;
-          return;
-        } catch (err) {
-          lastErr = err;
-          if (err && (err.status === 409 || err.status === 422)) {
-            await new Promise(r => setTimeout(r, 250 + attempt * 200));
-            continue;
-          }
-          break;
-        }
-      }
-      throw lastErr || new Error("Не удалось сохранить организации");
+      await _saveJson(ORGS_PATH, { items: items }, message);
     }
 
     function renderOrgs() {
@@ -5085,23 +5134,21 @@
       }
 
       async function loadEvents() {
-        const bust = Date.now();
         let data = null;
-        try {
-          const res = await fetch(`${location.origin}/data/events.json?t=${bust}`, { cache: "no-store" });
-          if (res.ok) data = await res.json();
-        } catch (_) {}
-        if (!data) {
+        if (window.GeofakAPI && typeof GeofakAPI.listContent === "function") {
           try {
-            const raw = `https://raw.githubusercontent.com/${_repo().owner}/${_repo().repo}/${_repo().branch}/data/events.json?t=${bust}`;
-            const res2 = await fetch(raw, { cache: "no-store" });
-            if (res2.ok) data = await res2.json();
-          } catch (_) {}
+            const list = await GeofakAPI.listContent("events");
+            if (Array.isArray(list) && list.length) data = { events: list };
+          } catch (e) { console.warn(e); }
         }
-        if (_isEd() && _token()) {
+        if (!data && typeof _loadJson === "function") {
+          try { data = await _loadJson(EVENTS_PATH); } catch (_) {}
+        }
+        if (!data) {
+          const bust = Date.now();
           try {
-            const file = await _ghGet(EVENTS_PATH);
-            if (file) eventsFileSha = file.sha;
+            const res = await fetch(`${location.origin}/data/events.json?t=${bust}`, { cache: "no-store" });
+            if (res.ok) data = await res.json();
           } catch (_) {}
         }
         EVENTS = Array.isArray(data?.events) ? data.events : EVENTS_DEFAULTS.slice();
@@ -5111,30 +5158,15 @@
       }
 
       async function saveEvents(list, message) {
-        const payload = JSON.stringify({ events: list }, null, 2);
-        const content = _b64(payload);
-        let lastErr = null;
-        for (let attempt = 0; attempt < 5; attempt++) {
-          let sha = null;
-          try {
-            const file = await _ghGet(EVENTS_PATH);
-            sha = file && file.sha ? file.sha : null;
-          } catch (_) { sha = null; }
-          eventsFileSha = sha;
-          try {
-            const res = await _ghPut(EVENTS_PATH, content, message, sha);
-            eventsFileSha = res?.content?.sha || sha;
-            return;
-          } catch (err) {
-            lastErr = err;
-            if (err && (err.status === 409 || err.status === 422)) {
-              await new Promise(r => setTimeout(r, 250 + attempt * 200));
-              continue;
-            }
-            break;
-          }
+        if (window.GeofakAPI && GeofakAPI.isLoggedIn && GeofakAPI.isLoggedIn()) {
+          await GeofakAPI.saveAllContent("events", list);
+          return;
         }
-        throw lastErr || new Error("Не удалось сохранить события");
+        if (typeof _saveJson === "function") {
+          await _saveJson(EVENTS_PATH, { events: list }, message);
+          return;
+        }
+        throw new Error("Войдите как редактор (пароль)");
       }
 
       function renderList() {
